@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['render/fix2_items.json', 'render/extra_items.json', 'render/top.py', '.github/workflows/probe.yml']
+    paths: ['render/box_items.json', '.github/workflows/probe.yml']
 permissions:
   contents: write
 jobs:
@@ -21,14 +21,12 @@ jobs:
             mkdir -p ~/blender && tar -xf /tmp/b.tar.xz -C ~/blender --strip-components=1
           fi
           sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null || true
-      - name: top views
-        run: ~/blender/blender -b -P render/top.py 2>&1 | grep -E "TOP|rror" | tail -20
-      - name: plates again
-        env: { ITEMS: 'fix2_items.json' }
+      - name: clean
+        env: { ITEMS: 'box_items.json' }
         run: ~/blender/blender -b -P render/clean.py 2>&1 | grep -E "CLEAN|rror" | tail -20
-      - name: render plates
-        env: { ITEMS: 'fix2_items.json', OUTDIR: 'renders-fix', SAMPLES: '64', RES: '1200' }
+      - name: render
+        env: { ITEMS: 'box_items.json', OUTDIR: 'renders-fix', SAMPLES: '64', RES: '1200' }
         run: ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror" | tail -20
       - run: |
           git config user.name "mida-bot"; git config user.email "bot@users.noreply.github.com"
-          git add top clean renders-fix && git commit -qm "probe: top views + thicker plates" && git push -q
+          git add clean renders-fix && git commit -qm "probe: box cuts" && git push -q

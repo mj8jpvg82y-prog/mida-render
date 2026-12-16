@@ -1,0 +1,130 @@
+[
+{
+"id": "7f8bf983-9e07-4436-989c-48cb02d2e484",
+"name": "סלון מעצבים פינתי ״בנגקוק״",
+"cat": "corner",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/7f8bf983-9e07-4436-989c-48cb02d2e484-hq.glb?v=1796557511",
+"w": 300.0,
+"d": 100.0,
+"h": 85.0,
+"fix": "box",
+"cut": [
+[
+0,
+0.655,
+0.405,
+1.0
+]
+],
+"top": {
+"min": [
+-0.4993671178817749,
+-0.3973035216331482,
+-0.16821572184562683
+],
+"max": [
+0.49968579411506653,
+0.38252633810043335,
+0.15469877421855927
+]
+}
+},
+{
+"id": "3273edba-748e-48d2-aaaf-decaceae8591",
+"name": "סלון פינתי ״מירן״",
+"cat": "corner",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/3273edba-748e-48d2-aaaf-decaceae8591-ai-multi.glb?v=1796384063",
+"w": 340.0,
+"d": 110.0,
+"h": 85.0,
+"fix": "box",
+"cut": [
+[
+0,
+0.66,
+0.43,
+1.0
+]
+],
+"top": {
+"min": [
+-0.49947959184646606,
+-0.40081900358200073,
+-0.17416785657405853
+],
+"max": [
+0.4996146857738495,
+0.390563428401947,
+0.1740598827600479
+]
+}
+},
+{
+"id": "a68ef16b-4025-45c3-a863-05c55a1f994a",
+"name": "שידה מעוצבת דגם \"מאי\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/a68ef16b-4025-45c3-a863-05c55a1f994a-hq.glb?v=1796931513",
+"w": 40.0,
+"d": 40.0,
+"h": 53.0,
+"fix": "box",
+"keep": [
+0.68,
+1.0,
+0.6,
+1.0
+],
+"top": {
+"min": [
+-0.26505187153816223,
+-0.31442055106163025,
+-0.36898073554039
+],
+"max": [
+0.50040602684021,
+0.327311247587204,
+0.36732837557792664
+]
+}
+},
+{
+"id": "8a824af1-b4c5-49f0-9b5c-c53813efe8ff",
+"name": "שולחנות סלון מגש",
+"cat": "table",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/8a824af1-b4c5-49f0-9b5c-c53813efe8ff-hq.glb?v=1796670017",
+"w": 100.0,
+"d": 60.0,
+"h": 40.0,
+"fix": "plate2"
+},
+{
+"id": "d54e97d3-a582-4a7d-ae3a-712f7c671507",
+"name": "פינת אוכל ״הראל״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/d54e97d3-a582-4a7d-ae3a-712f7c671507-hq.glb?v=1796670135",
+"w": 200.0,
+"d": 100.0,
+"h": 76.0,
+"fix": "plate2"
+},
+{
+"id": "b785c72f-6b2b-4ea7-96db-23089022b97d",
+"name": "כיסא דגם ״אטלס״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/b785c72f-6b2b-4ea7-96db-23089022b97d-hq.glb?v=1796757502",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate2"
+},
+{
+"id": "eccfdf45-0d32-4427-a0b9-7d606ae39d7b",
+"name": "כיסא דגם ״סלינה״ אלון-אפור",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/eccfdf45-0d32-4427-a0b9-7d606ae39d7b-hq.glb?v=1796757608",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate2"
+}
+]

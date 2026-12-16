@@ -20,6 +20,42 @@ def cut_plate(meshes, PT=0.03):
         bm.to_mesh(o.data); bm.free()
     return n
 
+def cut_plate2(meshes, band=0.12):
+    """floor slab that is not at the very bottom: drop flat (up/down facing) faces in the lowest band, then the small islands left there"""
+    P = [p for o in meshes for p in world_pts(o)]; z0 = min(p.z for p in P); H = max(p.z for p in P) - z0; n = 0
+    for o in meshes:
+        bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world; R = mw.to_3x3()
+        kill = [f for f in bm.faces if (mw @ f.calc_center_median()).z < z0 + band * H and abs((R @ f.normal).normalized().z) > 0.7]
+        n += len(kill); bmesh.ops.delete(bm, geom=kill, context='FACES')
+        seen = set()
+        for f in list(bm.faces):
+            if f in seen or not f.is_valid: continue
+            isl, st = [], [f]
+            while st:
+                g = st.pop()
+                if g in seen: continue
+                seen.add(g); isl.append(g)
+                for e in g.edges:
+                    for h in e.link_faces:
+                        if h not in seen: st.append(h)
+            if len(isl) < 400 and all((mw @ v.co).z < z0 + band * H for g in isl for v in g.verts):
+                bmesh.ops.delete(bm, geom=isl, context='FACES'); n += len(isl)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free()
+    return n
+
+def box_cut(meshes, it):
+    """delete faces by their position in the top view: u = across (0 left .. 1 right), v = down the image (0 top .. 1 bottom)"""
+    mn, mx = Vector(it['top']['min']), Vector(it['top']['max']); n = 0
+    for o in meshes:
+        bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world; kill = []
+        for f in bm.faces:
+            c = mw @ f.calc_center_median(); u = (c.x - mn.x) / (mx.x - mn.x); v = 1 - (c.y - mn.y) / (mx.y - mn.y)
+            inside = lambda b: b[0] <= u <= b[1] and b[2] <= v <= b[3]
+            if any(inside(b) for b in it.get('cut', [])) or ('keep' in it and not inside(it['keep'])): kill.append(f)
+        n += len(kill); bmesh.ops.delete(bm, geom=kill, context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free()
+    return n
+
 def main_only(meshes):
     bpy.ops.object.select_all(action='DESELECT')
     for o in meshes: o.select_set(True)
@@ -48,7 +84,7 @@ for i, it in enumerate(ITEMS):
     fn = '/tmp/' + it['id'] + '.glb'; urllib.request.urlretrieve(it['glb'], fn)
     bpy.ops.import_scene.gltf(filepath=fn)
     meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-    r = cut_plate(meshes, it.get('plate_t', 0.03)) if it['fix'] == 'plate' else main_only(meshes)
+    r = cut_plate(meshes, it.get('plate_t', 0.03)) if it['fix'] == 'plate' else cut_plate2(meshes) if it['fix'] == 'plate2' else box_cut(meshes, it) if it['fix'] == 'box' else main_only(meshes)
     out = os.path.join(OUT, it['id'] + '.glb')
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_apply=True)
     print('CLEAN', it['fix'], it['id'], r, os.path.getsize(out), flush=True)
