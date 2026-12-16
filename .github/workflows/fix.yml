@@ -29,10 +29,11 @@ jobs:
         env: { GROUP: '${{ matrix.group }}', NGROUPS: '7', ITEMS: 'fix_items.json', OUTDIR: 'renders-fix', SAMPLES: '64', RES: '1200' }
         run: ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror:" | tail -20
       - uses: actions/upload-artifact@v4
-        with: { name: 'fix-${{ matrix.group }}', path: |
+        with:
+          name: 'fix-${{ matrix.group }}'
+          path: |
             clean/
             renders-fix/
-          }
   commit:
     needs: fix
     if: always()
