@@ -1,0 +1,62 @@
+[
+{
+"id": "7f8bf983-9e07-4436-989c-48cb02d2e484",
+"name": "סלון מעצבים פינתי ״בנגקוק״",
+"cat": "corner",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/7f8bf983-9e07-4436-989c-48cb02d2e484-hq.glb?v=1796557511",
+"w": 300.0,
+"d": 100.0,
+"h": 85.0,
+"fix": "extra"
+},
+{
+"id": "3273edba-748e-48d2-aaaf-decaceae8591",
+"name": "סלון פינתי ״מירן״",
+"cat": "corner",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/3273edba-748e-48d2-aaaf-decaceae8591-ai-multi.glb?v=1796384063",
+"w": 340.0,
+"d": 110.0,
+"h": 85.0,
+"fix": "extra"
+},
+{
+"id": "46c6e1de-6cb9-4180-b347-ac2fdad7283d",
+"name": "פינת אוכל ״אפולו״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/46c6e1de-6cb9-4180-b347-ac2fdad7283d-hq.glb?v=1796670211",
+"w": 220.0,
+"d": 110.0,
+"h": 76.0,
+"fix": "extra"
+},
+{
+"id": "0109f7c7-d0a8-4b3f-b55b-ae5e17e47056",
+"name": "פינת אוכל ״אתנה״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/0109f7c7-d0a8-4b3f-b55b-ae5e17e47056-hq.glb?v=1796670242",
+"w": 200.0,
+"d": 100.0,
+"h": 76.0,
+"fix": "extra"
+},
+{
+"id": "a68ef16b-4025-45c3-a863-05c55a1f994a",
+"name": "שידה מעוצבת דגם \"מאי\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/a68ef16b-4025-45c3-a863-05c55a1f994a-hq.glb?v=1796931513",
+"w": 40.0,
+"d": 40.0,
+"h": 53.0,
+"fix": "extra"
+},
+{
+"id": "9a32bd3f-5b70-4c1f-b19b-cf98696b7b1c",
+"name": "שולחן סלון \"הדר\"",
+"cat": "table",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/9a32bd3f-5b70-4c1f-b19b-cf98696b7b1c-hq.glb?v=1796583225",
+"w": 100.0,
+"d": 60.0,
+"h": 40.0,
+"fix": "extra"
+}
+]

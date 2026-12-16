@@ -1,0 +1,46 @@
+[
+{
+"id": "8a824af1-b4c5-49f0-9b5c-c53813efe8ff",
+"name": "שולחנות סלון מגש",
+"cat": "table",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/8a824af1-b4c5-49f0-9b5c-c53813efe8ff-hq.glb?v=1796670017",
+"w": 100.0,
+"d": 60.0,
+"h": 40.0,
+"fix": "plate",
+"plate_t": 0.08
+},
+{
+"id": "d54e97d3-a582-4a7d-ae3a-712f7c671507",
+"name": "פינת אוכל ״הראל״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/d54e97d3-a582-4a7d-ae3a-712f7c671507-hq.glb?v=1796670135",
+"w": 200.0,
+"d": 100.0,
+"h": 76.0,
+"fix": "plate",
+"plate_t": 0.08
+},
+{
+"id": "b785c72f-6b2b-4ea7-96db-23089022b97d",
+"name": "כיסא דגם ״אטלס״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/b785c72f-6b2b-4ea7-96db-23089022b97d-hq.glb?v=1796757502",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate",
+"plate_t": 0.08
+},
+{
+"id": "eccfdf45-0d32-4427-a0b9-7d606ae39d7b",
+"name": "כיסא דגם ״סלינה״ אלון-אפור",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/eccfdf45-0d32-4427-a0b9-7d606ae39d7b-hq.glb?v=1796757608",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate",
+"plate_t": 0.08
+}
+]

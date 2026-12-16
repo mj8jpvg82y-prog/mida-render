@@ -1,0 +1,34 @@
+name: probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['render/fix2_items.json', 'render/extra_items.json', 'render/top.py', '.github/workflows/probe.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.2.3 }
+      - name: get blender
+        run: |
+          if [ ! -x ~/blender/blender ]; then
+            curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/b.tar.xz
+            mkdir -p ~/blender && tar -xf /tmp/b.tar.xz -C ~/blender --strip-components=1
+          fi
+          sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null || true
+      - name: top views
+        run: ~/blender/blender -b -P render/top.py 2>&1 | grep -E "TOP|rror" | tail -20
+      - name: plates again
+        env: { ITEMS: 'fix2_items.json' }
+        run: ~/blender/blender -b -P render/clean.py 2>&1 | grep -E "CLEAN|rror" | tail -20
+      - name: render plates
+        env: { ITEMS: 'fix2_items.json', OUTDIR: 'renders-fix', SAMPLES: '64', RES: '1200' }
+        run: ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror" | tail -20
+      - run: |
+          git config user.name "mida-bot"; git config user.email "bot@users.noreply.github.com"
+          git add top clean renders-fix && git commit -qm "probe: top views + thicker plates" && git push -q

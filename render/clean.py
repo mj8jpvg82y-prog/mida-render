@@ -5,13 +5,13 @@ from mathutils import Vector
 from mathutils.kdtree import KDTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, 'clean'); os.makedirs(OUT, exist_ok=True)
 G = int(os.environ.get('GROUP', '0')); NG = int(os.environ.get('NGROUPS', '1'))
-ITEMS = json.load(open(os.path.join(ROOT, 'render', 'fix_items.json')))
+ITEMS = json.load(open(os.path.join(ROOT, 'render', os.environ.get('ITEMS', 'fix_items.json'))))
 
 def world_pts(o): return [o.matrix_world @ v.co for v in o.data.vertices]
 
-def cut_plate(meshes):
+def cut_plate(meshes, PT=0.03):
     P = [p for o in meshes for p in world_pts(o)]; z0 = min(p.z for p in P); H = max(p.z for p in P) - z0
-    t = float(os.environ.get('PLATE_T', '0.03')) * H; n = 0
+    t = float(PT) * H; n = 0
     for o in meshes:
         bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world
         kill = [f for f in bm.faces if all((mw @ v.co).z < z0 + t for v in f.verts)]
@@ -48,7 +48,7 @@ for i, it in enumerate(ITEMS):
     fn = '/tmp/' + it['id'] + '.glb'; urllib.request.urlretrieve(it['glb'], fn)
     bpy.ops.import_scene.gltf(filepath=fn)
     meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-    r = cut_plate(meshes) if it['fix'] == 'plate' else main_only(meshes)
+    r = cut_plate(meshes, it.get('plate_t', 0.03)) if it['fix'] == 'plate' else main_only(meshes)
     out = os.path.join(OUT, it['id'] + '.glb')
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_apply=True)
     print('CLEAN', it['fix'], it['id'], r, os.path.getsize(out), flush=True)
