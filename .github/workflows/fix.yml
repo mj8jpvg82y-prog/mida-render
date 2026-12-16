@@ -1,0 +1,47 @@
+name: fix
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['render/fix_items.json', 'render/clean.py', '.github/workflows/fix.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { group: [0, 1, 2, 3, 4, 5, 6] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.2.3 }
+      - name: get blender
+        run: |
+          if [ ! -x ~/blender/blender ]; then
+            curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/b.tar.xz
+            mkdir -p ~/blender && tar -xf /tmp/b.tar.xz -C ~/blender --strip-components=1
+          fi
+          sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null || true
+      - name: clean
+        env: { GROUP: '${{ matrix.group }}', NGROUPS: '7' }
+        run: ~/blender/blender -b -P render/clean.py 2>&1 | grep -E "CLEAN|Error|rror:" | tail -20
+      - name: render
+        env: { GROUP: '${{ matrix.group }}', NGROUPS: '7', ITEMS: 'fix_items.json', OUTDIR: 'renders-fix', SAMPLES: '64', RES: '1200' }
+        run: ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror:" | tail -20
+      - uses: actions/upload-artifact@v4
+        with: { name: 'fix-${{ matrix.group }}', path: |
+            clean/
+            renders-fix/
+          }
+  commit:
+    needs: fix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/r, merge-multiple: true }
+      - run: |
+          cp -r /tmp/r/. . && ls clean renders-fix | head
+          git config user.name "mida-bot"; git config user.email "bot@users.noreply.github.com"
+          git add clean renders-fix && git commit -qm "fixed models and renders" && git push -q
