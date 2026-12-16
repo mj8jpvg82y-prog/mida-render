@@ -85,6 +85,8 @@ for i, it in enumerate(ITEMS):
     bpy.ops.import_scene.gltf(filepath=fn)
     meshes = [o for o in bpy.data.objects if o.type == 'MESH']
     r = cut_plate(meshes, it.get('plate_t', 0.03)) if it['fix'] == 'plate' else cut_plate2(meshes) if it['fix'] == 'plate2' else box_cut(meshes, it) if it['fix'] == 'box' else main_only(meshes)
+    for o in [o for o in bpy.data.objects if o.type == 'MESH']:  # shared smooth normals: no vertex split per face on export
+        o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
     out = os.path.join(OUT, it['id'] + '.glb')
-    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_apply=True)
+    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_apply=True, export_tangents=False, export_jpeg_quality=85)
     print('CLEAN', it['fix'], it['id'], r, os.path.getsize(out), flush=True)

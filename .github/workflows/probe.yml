@@ -24,9 +24,6 @@ jobs:
       - name: clean
         env: { ITEMS: 'box_items.json' }
         run: ~/blender/blender -b -P render/clean.py 2>&1 | grep -E "CLEAN|rror" | tail -20
-      - name: render
-        env: { ITEMS: 'box_items.json', OUTDIR: 'renders-fix', SAMPLES: '64', RES: '1200' }
-        run: ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror" | tail -20
       - run: |
           git config user.name "mida-bot"; git config user.email "bot@users.noreply.github.com"
-          git add clean renders-fix && git commit -qm "probe: box cuts" && git push -q
+          ls -la clean | head -30; git add clean && git commit -qm "smaller clean GLBs" && git push -q

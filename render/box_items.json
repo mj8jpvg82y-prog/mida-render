@@ -1,5 +1,205 @@
 [
 {
+"id": "405f49ba-6292-4b00-94a8-d6a7046d08de",
+"name": "כורסא ״ג׳סי״",
+"cat": "chair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/405f49ba-6292-4b00-94a8-d6a7046d08de-hq.glb?v=1796557811",
+"w": 85.0,
+"d": 80.0,
+"h": 80.0,
+"fix": "plate"
+},
+{
+"id": "4f8093a0-c560-4198-897f-a6651f6abb65",
+"name": "שולחנות סלון ״אתנה״",
+"cat": "table",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/4f8093a0-c560-4198-897f-a6651f6abb65-hq.glb?v=1796669885",
+"w": 100.0,
+"d": 60.0,
+"h": 40.0,
+"fix": "plate"
+},
+{
+"id": "d54e97d3-a582-4a7d-ae3a-712f7c671507",
+"name": "פינת אוכל ״הראל״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/d54e97d3-a582-4a7d-ae3a-712f7c671507-hq.glb?v=1796670135",
+"w": 200.0,
+"d": 100.0,
+"h": 76.0,
+"fix": "plate2"
+},
+{
+"id": "d209c9b7-b02a-4555-ac2d-267f25fc426a",
+"name": "פינת אוכל ״מתן״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/d209c9b7-b02a-4555-ac2d-267f25fc426a-hq.glb?v=1796670327",
+"w": 230.0,
+"d": 130.0,
+"h": 76.0,
+"fix": "plate"
+},
+{
+"id": "a335cddc-f7ef-470e-9a69-4d99ae40f98b",
+"name": "כיסא אוכל דגם ״Jord\"",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/a335cddc-f7ef-470e-9a69-4d99ae40f98b-hq.glb?v=1796757437",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate"
+},
+{
+"id": "c9cfe745-0058-4a41-91e5-3d08694d0f47",
+"name": "כיסא אוכל ״גאיה״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/c9cfe745-0058-4a41-91e5-3d08694d0f47-hq.glb?v=1796757410",
+"w": 50.0,
+"d": 55.0,
+"h": 88.0,
+"fix": "plate"
+},
+{
+"id": "b785c72f-6b2b-4ea7-96db-23089022b97d",
+"name": "כיסא דגם ״אטלס״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/b785c72f-6b2b-4ea7-96db-23089022b97d-hq.glb?v=1796757502",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate2"
+},
+{
+"id": "3fa9c2e0-b0fe-4e9f-92a2-d16df5931e45",
+"name": "כיסא דגם ״סלינה״ אגוז-שמנת",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/3fa9c2e0-b0fe-4e9f-92a2-d16df5931e45-hq.glb?v=1796757589",
+"w": 50.0,
+"d": 55.0,
+"h": 85.0,
+"fix": "plate"
+},
+{
+"id": "8f94c8e1-31fa-47c1-a021-0da91d6fde80",
+"name": "כיסא ״לוקה״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/8f94c8e1-31fa-47c1-a021-0da91d6fde80-hq.glb?v=1796757241",
+"w": 45.0,
+"d": 50.0,
+"h": 84.0,
+"fix": "plate"
+},
+{
+"id": "0ad13d59-756b-4cfa-b1a2-9a6b2ba86129",
+"name": "כיסא ״מיילי״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/0ad13d59-756b-4cfa-b1a2-9a6b2ba86129-hq.glb?v=1796757325",
+"w": 46.0,
+"d": 52.0,
+"h": 85.0,
+"fix": "plate"
+},
+{
+"id": "9fccc47c-ea8d-4f55-a2f0-3ebd39f27d40",
+"name": "כיסא ״נועם״ אלון",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/9fccc47c-ea8d-4f55-a2f0-3ebd39f27d40-hq.glb?v=1796670553",
+"w": 47.0,
+"d": 52.0,
+"h": 85.0,
+"fix": "plate"
+},
+{
+"id": "0d78aefd-d1a0-4299-9a2b-05e8b98cdb05",
+"name": "כיסא ״סלינה״ אלון",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/0d78aefd-d1a0-4299-9a2b-05e8b98cdb05-hq.glb?v=1796757377",
+"w": 50.0,
+"d": 55.0,
+"h": 86.0,
+"fix": "plate"
+},
+{
+"id": "34c56f55-aa11-4b79-92ad-59e74221e686",
+"name": "כיסא בר דמוי עור מלא",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/34c56f55-aa11-4b79-92ad-59e74221e686-hq.glb?v=1796757973",
+"w": 45.0,
+"d": 50.0,
+"h": 100.0,
+"fix": "plate"
+},
+{
+"id": "fb8e920f-0115-4798-929a-112423348bff",
+"name": "כיסא בר ״Jord״",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/fb8e920f-0115-4798-929a-112423348bff-hq.glb?v=1796757678",
+"w": 45.0,
+"d": 50.0,
+"h": 100.0,
+"fix": "plate"
+},
+{
+"id": "06e057a1-e674-47ee-8b7d-e6df2c1bf0ff",
+"name": "כיסא בר ״R-33״",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/06e057a1-e674-47ee-8b7d-e6df2c1bf0ff-hq.glb?v=1796757717",
+"w": 45.0,
+"d": 50.0,
+"h": 100.0,
+"fix": "plate"
+},
+{
+"id": "1e39b3ea-146b-49a7-a116-2b0fefa63c36",
+"name": "כיסא בר ״SL״",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/1e39b3ea-146b-49a7-a116-2b0fefa63c36-hq.glb?v=1796757724",
+"w": 42.0,
+"d": 48.0,
+"h": 100.0,
+"fix": "plate"
+},
+{
+"id": "34b02e4c-2303-46ba-8eb0-7cb39c85f5af",
+"name": "כיסא בר ״ליאנה״",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/34b02e4c-2303-46ba-8eb0-7cb39c85f5af-hq.glb?v=1796757789",
+"w": 45.0,
+"d": 50.0,
+"h": 100.0,
+"fix": "plate"
+},
+{
+"id": "60e50b01-e4bb-4eda-b3d4-a4e019da7fc8",
+"name": "כיסא בר ״מייקל״",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/60e50b01-e4bb-4eda-b3d4-a4e019da7fc8-hq.glb?v=1796757789",
+"w": 45.0,
+"d": 50.0,
+"h": 100.0,
+"fix": "plate"
+},
+{
+"id": "b010ef50-c016-48f3-ac8d-970325200fa1",
+"name": "שידה מעוצבת דגם \"ברצלונה\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/b010ef50-c016-48f3-ac8d-970325200fa1-hq.glb?v=1796845070",
+"w": 100.0,
+"d": 45.0,
+"h": 85.0,
+"fix": "plate"
+},
+{
+"id": "03fe7fb5-9e01-4681-a39f-c59731df3f81",
+"name": "שידה מעוצבת דגם \"קליפורניה\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/03fe7fb5-9e01-4681-a39f-c59731df3f81-hq.glb?v=1796931764",
+"w": 40.0,
+"d": 40.0,
+"h": 57.0,
+"fix": "plate"
+},
+{
 "id": "7f8bf983-9e07-4436-989c-48cb02d2e484",
 "name": "סלון מעצבים פינתי ״בנגקוק״",
 "cat": "corner",
@@ -58,73 +258,5 @@
 0.1740598827600479
 ]
 }
-},
-{
-"id": "a68ef16b-4025-45c3-a863-05c55a1f994a",
-"name": "שידה מעוצבת דגם \"מאי\"",
-"cat": "dresser",
-"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/a68ef16b-4025-45c3-a863-05c55a1f994a-hq.glb?v=1796931513",
-"w": 40.0,
-"d": 40.0,
-"h": 53.0,
-"fix": "box",
-"keep": [
-0.68,
-1.0,
-0.6,
-1.0
-],
-"top": {
-"min": [
--0.26505187153816223,
--0.31442055106163025,
--0.36898073554039
-],
-"max": [
-0.50040602684021,
-0.327311247587204,
-0.36732837557792664
-]
-}
-},
-{
-"id": "8a824af1-b4c5-49f0-9b5c-c53813efe8ff",
-"name": "שולחנות סלון מגש",
-"cat": "table",
-"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/8a824af1-b4c5-49f0-9b5c-c53813efe8ff-hq.glb?v=1796670017",
-"w": 100.0,
-"d": 60.0,
-"h": 40.0,
-"fix": "plate2"
-},
-{
-"id": "d54e97d3-a582-4a7d-ae3a-712f7c671507",
-"name": "פינת אוכל ״הראל״",
-"cat": "dining",
-"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/d54e97d3-a582-4a7d-ae3a-712f7c671507-hq.glb?v=1796670135",
-"w": 200.0,
-"d": 100.0,
-"h": 76.0,
-"fix": "plate2"
-},
-{
-"id": "b785c72f-6b2b-4ea7-96db-23089022b97d",
-"name": "כיסא דגם ״אטלס״",
-"cat": "dchair",
-"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/b785c72f-6b2b-4ea7-96db-23089022b97d-hq.glb?v=1796757502",
-"w": 50.0,
-"d": 55.0,
-"h": 85.0,
-"fix": "plate2"
-},
-{
-"id": "eccfdf45-0d32-4427-a0b9-7d606ae39d7b",
-"name": "כיסא דגם ״סלינה״ אלון-אפור",
-"cat": "dchair",
-"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/eccfdf45-0d32-4427-a0b9-7d606ae39d7b-hq.glb?v=1796757608",
-"w": 50.0,
-"d": 55.0,
-"h": 85.0,
-"fix": "plate2"
 }
 ]
