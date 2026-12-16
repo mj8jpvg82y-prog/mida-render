@@ -13,7 +13,7 @@ for it in json.load(open(os.path.join(ROOT, 'render', 'extra_items.json'))):
     co.location = ((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mx.z + 5); co.rotation_euler = (0, 0, 0)
     S.render.resolution_x = round(1000 * sx / s); S.render.resolution_y = round(1000 * sy / s)
     w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.2
-    S.render.engine = 'BLENDER_EEVEE_NEXT'; S.render.image_settings.file_format = 'JPEG'
+    S.render.engine = 'CYCLES'; S.cycles.samples = 16; S.cycles.use_denoising = True; S.render.image_settings.file_format = 'JPEG'
     S.render.filepath = os.path.join(OUT, it['id'] + '.jpg'); bpy.ops.render.render(write_still=True)
     json.dump({'min': list(mn), 'max': list(mx)}, open(os.path.join(OUT, it['id'] + '.json'), 'w'))
     print('TOP', it['id'], flush=True)
