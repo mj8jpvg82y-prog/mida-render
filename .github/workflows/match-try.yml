@@ -11,4 +11,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
-      - run: cd match && npm install --no-audit --no-fund >/dev/null && node try.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning
+      - run: cd match && npm install --no-audit --no-fund >/dev/null && set -o pipefail; node try.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning

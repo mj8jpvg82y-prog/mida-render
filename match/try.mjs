@@ -37,3 +37,4 @@ for (const p of prods.filter(p => ['sofa', 'corner', 'chair', 'table', 'dining',
   n++; if (k2 === 0) d1++; if (k2 >= 0) d5++; if (k1 === 0) c1++; if (k1 >= 0) c5++;
 }
 console.log(`\nSELFTEST n=${n}  DINO top1=${d1} top5=${d5}   CLIP top1=${c1} top5=${c5}`);
+// v2
