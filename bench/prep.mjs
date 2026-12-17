@@ -40,7 +40,8 @@ for (const [j, it] of items.entries()) {
   if (j % NS !== SH) continue;
   const id = `${it.kind}_${it.pid}_${it.k}`.replace(/[^a-zA-Z0-9_-]/g, ''); it.id = id;
   try {
-    const img = /^https?:/.test(it.src) ? await RawImage.fromURL(it.src) : await RawImage.read(it.src);
+    let img = /^https?:/.test(it.src) ? await RawImage.fromURL(it.src) : await RawImage.read(it.src);
+    const k = 800 / Math.max(img.width, img.height); if (k < 1) img = await img.resize(Math.round(img.width * k), Math.round(img.height * k));  // memory: big phone photos
     await (await square(img)).save(`${OUT}/${id}__whole.jpg`);
     const b = await box(img); if (b) { await (await square(b)).save(`${OUT}/${id}__box.jpg`); nb++; }
     const m = await mask(img); if (m) { await (await square(m.img)).save(`${OUT}/${id}__mask.jpg`); it.mlabel = m.label; nm++; }
