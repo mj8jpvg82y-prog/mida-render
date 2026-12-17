@@ -6,9 +6,12 @@ on:
       all: { description: "Recompute every photo (not only new ones)", type: boolean, default: false }
   push:
     branches: [main]
-    paths: ['match/embed.mjs', 'match/package.json', '.github/workflows/embed.yml']
+    paths: ['match/embed.mjs', 'match/package.json', '.github/workflows/embed.yml', 'renders/**']
   schedule:
     - cron: "23 2 * * *"
+concurrency:
+  group: embed
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -26,5 +29,5 @@ jobs:
         env:
           SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ONLY_NEW: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.all)) && '1' || '0' }}
+          ONLY_NEW: ${{ (github.event_name == 'workflow_dispatch' && inputs.all) && '0' || '1' }}
         run: set -o pipefail; cd match && node embed.mjs 2>&1 | grep -v "^\s*$" | tail -40
