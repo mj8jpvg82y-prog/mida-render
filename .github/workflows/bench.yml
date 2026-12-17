@@ -1,0 +1,49 @@
+name: bench
+# Retrieval benchmark for "match by image": which vision model and which picture preparation finds the right product.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['bench/*.mjs', '.github/workflows/bench.yml']
+concurrency: { group: bench, cancel-in-progress: true }
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { shard: [0,1,2,3,4,5,6,7,8,9,10,11] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd bench && npm install --no-audit --no-fund >/dev/null
+      - name: prepare pictures
+        env: { SHARD: '${{ matrix.shard }}', NSHARDS: '12', SUPABASE_SERVICE_ROLE_KEY: '${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' }
+        run: set -o pipefail; cd bench && node prep.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning | tail -20
+      - uses: actions/upload-artifact@v4
+        with: { name: 'prep-${{ matrix.shard }}', path: bench/out/, retention-days: 7 }
+  eval:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy: { fail-fast: false, matrix: { model: [clip-b32, siglip-b, dino-s, dino-b] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd bench && npm install --no-audit --no-fund >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'prep-*', path: bench/in, merge-multiple: true }
+      - name: rank
+        env: { MODEL: '${{ matrix.model }}' }
+        run: set -o pipefail; cd bench && ls in | wc -l && node eval.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning | tail -40
+      - uses: actions/upload-artifact@v4
+        with: { name: 'rank-${{ matrix.model }}', path: bench/rank_*.json, retention-days: 7 }
+  report:
+    needs: eval
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'rank-*', path: bench, merge-multiple: true }
+      - run: cd bench && node report.mjs
