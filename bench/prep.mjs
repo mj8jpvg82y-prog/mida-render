@@ -34,19 +34,20 @@ for (const p of prods) {
 // real showroom photos (private table): only if the table exists and a key is given
 if (KEY) { try { const r = await fetch(`${URL}/rest/v1/sf_eval_images?select=id,product_id,img_b64`, { headers: H }); if (r.ok) for (const e of await r.json()) { const f = `/tmp/real_${e.id}.jpg`; fs.writeFileSync(f, Buffer.from(e.img_b64, 'base64')); const p = prods.find(x => x.id === e.product_id); items.push({ pid: e.product_id, cat: p ? p.category : null, kind: 'real', k: e.id, src: f }); } } catch (e) { console.log('no real photos', String(e).slice(0, 80)); } }
 console.log('items', items.length, 'products', prods.length);
-const SH = +(process.env.SHARD || 0), NS = +(process.env.NSHARDS || 1);
+const SH = +(process.env.SHARD || 0), NS = +(process.env.NSHARDS || 1), SUB = +(process.env.SUB || 0), NSUB = +(process.env.NSUB || 1);
+const mine = (j) => j % NS === SH && Math.floor(j / NS) % NSUB === SUB;  // each sub-chunk runs in a fresh process (ONNX memory)
 let i = 0, nb = 0, nm = 0;
 for (const [j, it] of items.entries()) {
-  if (j % NS !== SH) continue;
+  if (!mine(j)) continue;
   const id = `${it.kind}_${it.pid}_${it.k}`.replace(/[^a-zA-Z0-9_-]/g, ''); it.id = id;
   try {
     let img = /^https?:/.test(it.src) ? await RawImage.fromURL(it.src) : await RawImage.read(it.src);
-    const k = 800 / Math.max(img.width, img.height); if (k < 1) img = await img.resize(Math.round(img.width * k), Math.round(img.height * k));  // memory: big phone photos
+    const k = 640 / Math.max(img.width, img.height); if (k < 1) img = await img.resize(Math.round(img.width * k), Math.round(img.height * k));  // memory: big phone photos
     await (await square(img)).save(`${OUT}/${id}__whole.jpg`);
     const b = await box(img); if (b) { await (await square(b)).save(`${OUT}/${id}__box.jpg`); nb++; }
     const m = await mask(img); if (m) { await (await square(m.img)).save(`${OUT}/${id}__mask.jpg`); it.mlabel = m.label; nm++; }
   } catch (e) { it.err = String(e).slice(0, 100); }
   if (++i % 100 === 0) console.log('prep', i, '/', items.length, 'box', nb, 'mask', nm);
 }
-fs.writeFileSync(`${OUT}/items_${SH}.json`, JSON.stringify(items.filter((_, j) => j % NS === SH)));
+fs.writeFileSync(`${OUT}/items_${SH * 100 + SUB}.json`, JSON.stringify(items.filter((_, j) => mine(j))));
 console.log('PREP done', items.length, 'box', nb, 'mask', nm, 'errors', items.filter(x => x.err).length);

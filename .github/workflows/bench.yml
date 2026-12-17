@@ -18,11 +18,15 @@ jobs:
       - run: cd bench && npm install --no-audit --no-fund >/dev/null
       - name: prepare pictures
         env: { SHARD: '${{ matrix.shard }}', NSHARDS: '12', SUPABASE_SERVICE_ROLE_KEY: '${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' }
-        run: set -o pipefail; cd bench && node prep.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning | tail -20
+        run: |
+          cd bench
+          for s in 0 1 2 3 4 5 6 7; do SUB=$s NSUB=8 node --max-old-space-size=6000 prep.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning | tail -3 || echo "chunk $s failed"; done
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: 'prep-${{ matrix.shard }}', path: bench/out/, retention-days: 7 }
   eval:
     needs: prep
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy: { fail-fast: false, matrix: { model: [clip-b32, siglip-b, dino-s, dino-b] } }
