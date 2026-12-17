@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['match/try.mjs', 'match/samples/**']
+    paths: ['match/try.mjs']
 jobs:
   try:
     runs-on: ubuntu-latest
