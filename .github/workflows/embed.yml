@@ -6,7 +6,7 @@ on:
       all: { description: "Recompute every photo (not only new ones)", type: boolean, default: false }
   push:
     branches: [main]
-    paths: ['match/**', '.github/workflows/embed.yml']
+    paths: ['match/embed.mjs', 'match/package.json', '.github/workflows/embed.yml']
   schedule:
     - cron: "23 2 * * *"
 permissions:
