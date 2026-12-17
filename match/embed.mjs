@@ -4,7 +4,7 @@ import { AutoProcessor, CLIPVisionModelWithProjection, RawImage, env } from '@hu
 const URL = process.env.SUPABASE_URL, KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const MODEL = 'Xenova/clip-vit-base-patch32', EXTRA = +(process.env.EXTRA_PHOTOS || 2), ONLY_NEW = process.env.ONLY_NEW === '1';
 const H = { apikey: KEY, 'Content-Type': 'application/json', ...(KEY.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {}) };
-const rest = async (path, opt = {}) => { const r = await fetch(`${URL}/rest/v1/${path}`, { ...opt, headers: { ...H, ...(opt.headers || {}) } }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.status === 204 ? null : r.json(); };
+const rest = async (path, opt = {}) => { const r = await fetch(`${URL}/rest/v1/${path}`, { ...opt, headers: { ...H, ...(opt.headers || {}) } }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); const s = await r.text(); return s ? JSON.parse(s) : null; };
 const processor = await AutoProcessor.from_pretrained(MODEL);
 const vision = await CLIPVisionModelWithProjection.from_pretrained(MODEL, { dtype: 'fp32' });
 const prods = await rest('sf_products?image_url=not.is.null&select=id,store_id,name,image_url,images&limit=10000');

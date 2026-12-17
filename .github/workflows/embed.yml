@@ -27,4 +27,4 @@ jobs:
           SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ONLY_NEW: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.all)) && '1' || '0' }}
-        run: cd match && node embed.mjs 2>&1 | grep -v "^\s*$" | tail -40
+        run: set -o pipefail; cd match && node embed.mjs 2>&1 | grep -v "^\s*$" | tail -40
