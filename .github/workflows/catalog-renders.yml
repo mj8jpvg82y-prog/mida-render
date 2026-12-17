@@ -5,14 +5,14 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['render/catalog_items.json']
+    paths: ['render/catalog_items.json', 'render/views.txt']
 permissions:
   contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { group: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] } }
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { group: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: render }
@@ -26,7 +26,7 @@ jobs:
           fi
           sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null || true
       - name: render
-        env: { GROUP: '${{ matrix.group }}', NGROUPS: '20', ITEMS: 'catalog_items.json', OUTDIR: 'renders', GLB_DIR: 'none', SAMPLES: '48', RES: '800' }
+        env: { GROUP: '${{ matrix.group }}', NGROUPS: '30', ITEMS: 'catalog_items.json', OUTDIR: 'renders', GLB_DIR: 'none', SAMPLES: '32', RES: '640', VIEWS: '[["_a1", 0, 12], ["_a2", -35, 18], ["_a3", 60, 22], ["_a4", 30, 40]]' }
         run: ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror" | tail -20
       - uses: actions/upload-artifact@v4
         with: { name: 'r-${{ matrix.group }}', path: renders/ }
@@ -39,6 +39,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: /tmp/r, merge-multiple: true }
       - run: |
-          mkdir -p renders && cp /tmp/r/* renders/ && ls renders | wc -l
+          mkdir -p renders && cp -n /tmp/r/* renders/ ; cp /tmp/r/*_a?.jpg renders/ && ls renders | wc -l
           git config user.name "mida-bot"; git config user.email "bot@users.noreply.github.com"
           git add renders && git commit -qm "catalog studio renders" && git pull -q --rebase && git push -q

@@ -101,10 +101,10 @@ def load(it):
             if soft: b.inputs['Sheen Weight'].default_value = 0.3
     return tgt
 
-def frame(co, tgt):
+def frame(co, tgt, ang_deg=32, el_deg=18):
     cd = co.data; cd.lens = 70
     r = max(tgt.x, tgt.y * 0.8, tgt.z * 1.25) * 1.9 + 0.6
-    ang = math.radians(32); el = math.radians(18)
+    ang = math.radians(ang_deg); el = math.radians(el_deg)
     co.location = Vector((-r * math.sin(ang) * math.cos(el) * 0.9, -r * math.cos(ang) * math.cos(el), tgt.z * 0.5 + r * math.sin(el)))
     look = Vector((0, 0, tgt.z * 0.42)); co.rotation_euler = (look - co.location).to_track_quat('-Z', 'Y').to_euler()
     cd.sensor_fit = 'HORIZONTAL'
@@ -141,8 +141,13 @@ for i, it in enumerate(ITEMS):
     if os.environ.get('SKIP_EXISTING') and os.path.exists(os.path.join(OUT, it['id'] + '.jpg')): continue
     t = time.time()
     try:
-        clear_product(); tgt = load(it); frame(co, tgt)
-        bpy.context.scene.render.filepath = os.path.join(OUT, it['id'] + '.jpg'); bpy.ops.render.render(write_still=True)
+        clear_product(); tgt = load(it)
+        VIEWS = json.loads(os.environ.get('VIEWS') or '[["", 32, 18]]')  # [suffix, turn degrees, height degrees]
+        for suf, a_deg, e_deg in VIEWS:
+            fn_out = os.path.join(OUT, it['id'] + suf + '.jpg')
+            if os.environ.get('SKIP_EXISTING') and os.path.exists(fn_out): continue
+            frame(co, tgt, a_deg, e_deg)
+            bpy.context.scene.render.filepath = fn_out; bpy.ops.render.render(write_still=True)
         print('RENDERED', it['cat'], it['id'], round(time.time() - t), 's', flush=True)
     except Exception as e:
         print('FAILED', it['id'], e, flush=True)

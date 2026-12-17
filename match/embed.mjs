@@ -25,6 +25,7 @@ if (process.argv[1] && process.argv[1].endsWith('embed.mjs')) {
     const extra = (Array.isArray(p.images) ? p.images : []).map(x => typeof x === 'string' ? x : x && x.url).filter(u => u && u !== p.image_url).slice(0, EXTRA);
     const src = [...[p.image_url, ...extra].map((u, i) => [i, u, () => RawImage.fromURL(u)])];
     const rf = `../renders/${p.id}.jpg`; if (fs.existsSync(rf)) src.push([9, `https://raw.githubusercontent.com/mj8jpvg82y-prog/mida-render/main/renders/${p.id}.jpg`, () => RawImage.read(rf)]);
+    for (let k = 1; k <= 4; k++) { const f = `../renders/${p.id}_a${k}.jpg`; if (fs.existsSync(f)) src.push([9 + k, `https://raw.githubusercontent.com/mj8jpvg82y-prog/mida-render/main/renders/${p.id}_a${k}.jpg`, () => RawImage.read(f)]); }  // 4 more angles
     const rows = [];
     for (const [idx, url, load] of src) {
       if (ONLY_NEW && have.has(`${p.id}:${idx}:${url}`)) { skip++; continue; }

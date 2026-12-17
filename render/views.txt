@@ -1,0 +1,1 @@
+front 0/12, right -35/18, left-back 60/22, high 30/40
