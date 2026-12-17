@@ -31,8 +31,8 @@ for (const f of fs.readdirSync('samples')) await run(f, await RawImage.read('sam
 // self-test on 12 shop photos: product found at rank 1 / top 5 by each model
 let n = 0, d1 = 0, d5 = 0, c1 = 0, c5 = 0, h1 = 0, h5 = 0;
 const fuse_ = (a, b) => { const s = {}; a.forEach((m, i) => s[m.product_id] = (s[m.product_id] || 0) + 1 / (8 + i)); b.forEach((m, i) => s[m.product_id] = (s[m.product_id] || 0) + 1 / (8 + i)); return Object.entries(s).sort((x, y) => y[1] - x[1]).map(x => x[0]); };
-for (const p of prods.filter(p => ['sofa', 'corner', 'chair', 'table', 'dining', 'bed'].includes(p.category)).slice(0, 40).filter((_, i) => i % 3 === 0)) {
-  const img = await RawImage.fromURL(p.image_url); const w = img.width, h = img.height;
+for (const p of prods.filter(p => /^https?:/.test(p.image_url) && ['sofa', 'corner', 'chair', 'dchair', 'table', 'dining', 'bed'].includes(p.category)).filter((_, i) => i % 6 === 0)) {
+  let img; try { img = await RawImage.fromURL(p.image_url); } catch (e) { continue; } const w = img.width, h = img.height;
   const q = await (await img.crop([Math.round(w * .08), Math.round(h * .08), Math.round(w * .92), Math.round(h * .92)])).resize(Math.round(w * .5), Math.round(h * .5));
   const e = await both(q);
   const r2 = await rpc('sf_match_products_v2', { p_stores: [STORE], p_emb: e.emb2, p_cats: null, p_k: 20 }), r1 = await rpc('sf_match_products', { p_store: STORE, p_emb: e.emb, p_cats: null, p_k: 20 });
