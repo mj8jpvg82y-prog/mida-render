@@ -1,0 +1,59 @@
+name: regen
+# New AI models (TRELLIS on Hugging Face, quality mode) for catalog items whose model is broken.
+# Saved next to the current model (storage name <id>-v2.glb and regen/<id>-new.glb here); the site keeps the old one until approved.
+# Hourly: each run uses what is left of the owner's daily cap (39 GPU minutes) and exits at once when none is left.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 * * * *"
+concurrency:
+  group: regen
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install "gradio_client>=1.3,<2" requests pillow && npm install -g @gltf-transform/cli@4
+      - name: Generate new models
+        env:
+          SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MODE: upgrade
+          PRODUCT_ID: "ccff55cc-6ec1-47dd-8ee5-a32555b6bae7,46c6e1de-6cb9-4180-b347-ac2fdad7283d,0109f7c7-d0a8-4b3f-b55b-ae5e17e47056,ed24f147-1cba-464f-9389-eac444b25bf5,461b5f88-c4da-4db1-a624-a2809165a565,9a32bd3f-5b70-4c1f-b19b-cf98696b7b1c,8a824af1-b4c5-49f0-9b5c-c53813efe8ff,7097e5d5-0f61-469a-a6a4-41b71beb1ac9,eccfdf45-0d32-4427-a0b9-7d606ae39d7b,b0ddb22d-e858-4e9e-b1bc-156cc22be309,bb463e9e-48d9-4939-8801-d1d783156f97,975b48bd-716b-4fe3-9d84-e21042c46cec,8f11ce2b-683e-4d3d-860a-16b15eecf2d0,4fe07db8-1815-4a48-a521-b4d2815ec87c,ab888d83-aa1e-419a-bc71-6b0f031c8980,527cae0b-33a1-411b-83f1-94a4c0f7d585,2648e91a-3d6e-4786-be4b-06d6d1da99ca,a68ef16b-4025-45c3-a863-05c55a1f994a,def953a5-582a-4a5b-966c-b0d9d6f41dca,e715c11b-aa55-4b19-9ad5-b0a9de7e275e,4d8232ef-a53d-43c9-8917-b952a9062789"
+          STORE_ID: 97987b5f-7c09-40fe-827b-fb8cf51b6568
+          LIMIT: "21"
+          RUN_MINUTES: "50"
+          OUT_DIR: regen
+          UPGRADE_SUFFIX: "-v2"
+          HF_DAILY_GPU_MIN: "39"
+          QUOTA_MARGIN_S: "60"
+          CALL_RESERVE_S: "200"
+        run: python gen3d/gen3d.py
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.2.3 }
+      - name: Studio photo of each new model
+        run: |
+          ls regen/*-new.glb >/dev/null 2>&1 || exit 0
+          if [ ! -x ~/blender/blender ]; then
+            curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/b.tar.xz
+            mkdir -p ~/blender && tar -xf /tmp/b.tar.xz -C ~/blender --strip-components=1
+          fi
+          sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null || true
+          GLB_DIR=regen GLB_SUFFIX=-new ONLY_LOCAL=1 SKIP_EXISTING=1 ITEMS=regen_items.json OUTDIR=renders-regen SAMPLES=64 RES=1200 \
+            ~/blender/blender -b -P render/studio.py 2>&1 | grep -E "RENDERED|FAILED|rror" | tail -30
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "mida-bot"; git config user.email "bot@users.noreply.github.com"
+          git add regen renders-regen 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "regen: new models" && git pull -q --rebase && git push -q

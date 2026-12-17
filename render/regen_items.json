@@ -1,0 +1,191 @@
+[
+{
+"id": "ccff55cc-6ec1-47dd-8ee5-a32555b6bae7",
+"name": "\"כוכב\"",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/ccff55cc-6ec1-47dd-8ee5-a32555b6bae7-hq.glb?v=1796670170",
+"w": 200,
+"d": 100,
+"h": 76
+},
+{
+"id": "46c6e1de-6cb9-4180-b347-ac2fdad7283d",
+"name": "פינת אוכל ״אפולו״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/46c6e1de-6cb9-4180-b347-ac2fdad7283d-hq.glb?v=1796670211",
+"w": 220,
+"d": 110,
+"h": 76
+},
+{
+"id": "0109f7c7-d0a8-4b3f-b55b-ae5e17e47056",
+"name": "פינת אוכל ״אתנה״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/0109f7c7-d0a8-4b3f-b55b-ae5e17e47056-hq.glb?v=1796670242",
+"w": 200,
+"d": 100,
+"h": 76
+},
+{
+"id": "ed24f147-1cba-464f-9389-eac444b25bf5",
+"name": "פינת אוכל ״קיוטו״",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/ed24f147-1cba-464f-9389-eac444b25bf5-hq.glb?v=1796670373",
+"w": 220,
+"d": 100,
+"h": 76
+},
+{
+"id": "461b5f88-c4da-4db1-a624-a2809165a565",
+"name": "שולחן אוכל LORENZO",
+"cat": "dining",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/461b5f88-c4da-4db1-a624-a2809165a565-hq.glb?v=1796670477",
+"w": 200,
+"d": 100,
+"h": 76
+},
+{
+"id": "9a32bd3f-5b70-4c1f-b19b-cf98696b7b1c",
+"name": "שולחן סלון \"הדר\"",
+"cat": "table",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/9a32bd3f-5b70-4c1f-b19b-cf98696b7b1c-hq.glb?v=1796583225",
+"w": 100,
+"d": 60,
+"h": 40
+},
+{
+"id": "8a824af1-b4c5-49f0-9b5c-c53813efe8ff",
+"name": "שולחנות סלון מגש",
+"cat": "table",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/8a824af1-b4c5-49f0-9b5c-c53813efe8ff-hq.glb?v=1796670017",
+"w": 100,
+"d": 60,
+"h": 40
+},
+{
+"id": "7097e5d5-0f61-469a-a6a4-41b71beb1ac9",
+"name": "כיסא דגם ״טרה״",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/7097e5d5-0f61-469a-a6a4-41b71beb1ac9-hq.glb?v=1796757511",
+"w": 50,
+"d": 55,
+"h": 85
+},
+{
+"id": "eccfdf45-0d32-4427-a0b9-7d606ae39d7b",
+"name": "כיסא דגם ״סלינה״ אלון-אפור",
+"cat": "dchair",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/eccfdf45-0d32-4427-a0b9-7d606ae39d7b-hq.glb?v=1796757608",
+"w": 50,
+"d": 55,
+"h": 85
+},
+{
+"id": "b0ddb22d-e858-4e9e-b1bc-156cc22be309",
+"name": "כיסא בר ״סירקל״",
+"cat": "bar",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/b0ddb22d-e858-4e9e-b1bc-156cc22be309-hq.glb?v=1796757820",
+"w": 42,
+"d": 48,
+"h": 100
+},
+{
+"id": "bb463e9e-48d9-4939-8801-d1d783156f97",
+"name": "קונסולה ״ירח״",
+"cat": "console",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/bb463e9e-48d9-4939-8801-d1d783156f97-hq.glb?v=1796932111",
+"w": 180,
+"d": 45,
+"h": 55
+},
+{
+"id": "975b48bd-716b-4fe3-9d84-e21042c46cec",
+"name": "קומודה דגם \"איטליה\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/975b48bd-716b-4fe3-9d84-e21042c46cec-hq.glb?v=1796844756",
+"w": 100,
+"d": 45,
+"h": 85
+},
+{
+"id": "8f11ce2b-683e-4d3d-860a-16b15eecf2d0",
+"name": "קומודה דגם \"לי\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/8f11ce2b-683e-4d3d-860a-16b15eecf2d0-hq.glb?v=1796844855",
+"w": 100,
+"d": 45,
+"h": 85
+},
+{
+"id": "4fe07db8-1815-4a48-a521-b4d2815ec87c",
+"name": "שידה מעוצבת דגם \"גל\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/4fe07db8-1815-4a48-a521-b4d2815ec87c-hq.glb?v=1796845150",
+"w": 100,
+"d": 45,
+"h": 85
+},
+{
+"id": "ab888d83-aa1e-419a-bc71-6b0f031c8980",
+"name": "שידה מעוצבת דגם \"דין\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/ab888d83-aa1e-419a-bc71-6b0f031c8980-hq.glb?v=1796931457",
+"w": 100,
+"d": 45,
+"h": 85
+},
+{
+"id": "527cae0b-33a1-411b-83f1-94a4c0f7d585",
+"name": "שידה מעוצבת דגם \"טוני\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/527cae0b-33a1-411b-83f1-94a4c0f7d585-hq.glb?v=1796931455",
+"w": 40,
+"d": 40,
+"h": 60
+},
+{
+"id": "2648e91a-3d6e-4786-be4b-06d6d1da99ca",
+"name": "שידה מעוצבת דגם \"לונדון\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/2648e91a-3d6e-4786-be4b-06d6d1da99ca-hq.glb?v=1796931491",
+"w": 40,
+"d": 40,
+"h": 52
+},
+{
+"id": "a68ef16b-4025-45c3-a863-05c55a1f994a",
+"name": "שידה מעוצבת דגם \"מאי\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/a68ef16b-4025-45c3-a863-05c55a1f994a-hq.glb?v=1796931513",
+"w": 40,
+"d": 40,
+"h": 53
+},
+{
+"id": "def953a5-582a-4a5b-966c-b0d9d6f41dca",
+"name": "שידה מעוצבת דגם \"פריז\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/def953a5-582a-4a5b-966c-b0d9d6f41dca-hq.glb?v=1796931648",
+"w": 40,
+"d": 40,
+"h": 52
+},
+{
+"id": "e715c11b-aa55-4b19-9ad5-b0a9de7e275e",
+"name": "שידה מעוצבת דגם \"קייסי\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/e715c11b-aa55-4b19-9ad5-b0a9de7e275e-hq.glb?v=1796931739",
+"w": 40,
+"d": 40,
+"h": 52
+},
+{
+"id": "4d8232ef-a53d-43c9-8917-b952a9062789",
+"name": "שידה מעוצבת דגם \"רוני\"",
+"cat": "dresser",
+"glb": "https://bnfksfjpofnbgxlsuowz.supabase.co/storage/v1/object/public/sf-models/97987b5f-7c09-40fe-827b-fb8cf51b6568/4d8232ef-a53d-43c9-8917-b952a9062789-hq.glb?v=1796931791",
+"w": 40,
+"d": 35,
+"h": 50
+}
+]

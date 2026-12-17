@@ -45,7 +45,7 @@ def clear_product():
         if o.get('prod'): bpy.data.objects.remove(o, do_unlink=True)
 
 def load(it):
-    fn = os.path.join(ROOT, 'clean', it['id'] + '.glb')
+    fn = os.path.join(ROOT, os.environ.get('GLB_DIR', 'clean'), it['id'] + os.environ.get('GLB_SUFFIX', '') + '.glb')
     if not os.path.exists(fn):
         fn = '/tmp/' + it['id'] + '.glb'
         if not os.path.exists(fn): urllib.request.urlretrieve(it['glb'], fn)
@@ -137,6 +137,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 co = setup_world()
 for i, it in enumerate(ITEMS):
     if i % NG != G: continue
+    if os.environ.get('ONLY_LOCAL') and not os.path.exists(os.path.join(ROOT, os.environ.get('GLB_DIR', 'clean'), it['id'] + os.environ.get('GLB_SUFFIX', '') + '.glb')): continue
+    if os.environ.get('SKIP_EXISTING') and os.path.exists(os.path.join(OUT, it['id'] + '.jpg')): continue
     t = time.time()
     try:
         clear_product(); tgt = load(it); frame(co, tgt)
