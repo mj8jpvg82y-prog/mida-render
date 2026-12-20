@@ -12,4 +12,6 @@ jobs:
           for p in /robots.txt /sitemap.xml /sitemap_index.xml /wp-sitemap.xml /product-sitemap.xml "/wp-json/wc/store/v1/products?per_page=3" "/wp-json/wp/v2/product?per_page=3" /products.json; do
             echo "=== $p"; curl -s -L -m 30 -A "$UA" -o /tmp/o -w "status %{http_code} type %{content_type} size %{size_download}\n" "$S$p"; head -c 1500 /tmp/o | tr '\n' ' ' | sed 's/></>\n</g' | head -25; echo
           done
+          echo "=== sitemap index locs"; curl -s -L -m 30 -A "$UA" "$S/sitemap.xml" | grep -oE "<loc>[^<]+</loc>" | head -30
+          for sm in $(curl -s -L -m 30 -A "$UA" "$S/sitemap.xml" | grep -oE "<loc>[^<]+</loc>" | sed 's/<[^>]*>//g' | grep -iE "product" | head -3); do echo "=== $sm"; curl -s -L -m 30 -A "$UA" "$sm" | grep -oE "<loc>[^<]+</loc>" | head -5; curl -s -L -m 30 -A "$UA" "$sm" | grep -c "<loc>"; done
           echo "=== home links"; curl -s -L -m 30 -A "$UA" "$S/" | grep -oE 'href="[^"]+"' | sort -u | grep -iE "product|categor|shop|collection|%d7" | head -40
