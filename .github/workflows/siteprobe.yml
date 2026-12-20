@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          S="${{ inputs.site }}"; UA="Mozilla/5.0 (compatible; SofaFit-catalog-sync/1.0)"
+          set +e; S="${{ inputs.site }}"; UA="Mozilla/5.0 (compatible; SofaFit-catalog-sync/1.0)"
           for p in /robots.txt /sitemap.xml /sitemap_index.xml /wp-sitemap.xml /product-sitemap.xml "/wp-json/wc/store/v1/products?per_page=3" "/wp-json/wp/v2/product?per_page=3" /products.json; do
             echo "=== $p"; curl -s -L -m 30 -A "$UA" -o /tmp/o -w "status %{http_code} type %{content_type} size %{size_download}\n" "$S$p"; head -c 1500 /tmp/o | tr '\n' ' ' | sed 's/></>\n</g' | head -25; echo
           done
