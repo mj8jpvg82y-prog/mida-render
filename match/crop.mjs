@@ -8,7 +8,16 @@ const IDS = (process.env.PRODUCT_ID || '').split(',').map(s => s.trim()).filter(
 const THING = ['couch', 'chair', 'bed', 'dining table', 'bench'];
 fs.mkdirSync(OUT, { recursive: true });
 const det = await pipeline('object-detection', 'Xenova/yolos-tiny', { dtype: 'q8' });
-const prods = await (await fetch(`${URL}/rest/v1/sf_products?id=in.(${IDS.join(',')})&select=id,name,image_url,images`, { headers: { apikey: PUB } })).json();
+// no PRODUCT_ID: the next products without a model in the owner's order (AUTO_CATS, store order), like the 3D robot picks them
+const CATS = (process.env.AUTO_CATS || 'sofa,corner,chair,table,console,dining,dchair,bar').split(','), SORDER = (process.env.STORE_ORDER || '').split(',').filter(Boolean);
+let prods;
+if (IDS.length) prods = await (await fetch(`${URL}/rest/v1/sf_products?id=in.(${IDS.join(',')})&select=id,name,image_url,images`, { headers: { apikey: PUB } })).json();
+else {
+  prods = await (await fetch(`${URL}/rest/v1/sf_products?glb_url=is.null&image_url=not.is.null&category=in.(${CATS.join(',')})&select=id,name,store_id,category,image_url,images&limit=5000`, { headers: { apikey: PUB } })).json();
+  const so = p => { const i = SORDER.indexOf(p.store_id); return i < 0 ? 99 : i; };
+  prods.sort((a, b) => so(a) - so(b) || CATS.indexOf(a.category) - CATS.indexOf(b.category));
+  prods = prods.slice(0, +(process.env.AUTO_N || 80));
+}
 const map = {}; let cut = 0, kept = 0;
 for (const p of prods) {
   const urls = [...new Set([p.image_url, ...(p.images || []).map(x => typeof x === 'string' ? x : x && x.url)].filter(u => /^https?:/.test(u || '')))];
