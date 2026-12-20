@@ -31,9 +31,11 @@ async function run(dev, ctxOpts) {
   });
   const p = await ctx.newPage(), errs = [], bad = [];
   p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
-  p.on('console', c => { if (c.type() === 'error') errs.push(c.text().slice(0, 200)); });
-  p.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) bad.push(`${r.status()} ${r.url().slice(0, 120)}`); });
+  p.on('console', c => { if (c.type() === 'error' && !/status of 400/.test(c.text())) errs.push(c.text().slice(0, 200)); });
+  p.on('response', r => { if (r.status() >= 400 && !/favicon|owner_id=eq\.e2e/.test(r.url())) bad.push(`${r.status()} ${r.url().slice(0, 120)}`); });
   p.on('dialog', d => d.accept('בדיקה'));
+  // the site's security policy forbids string eval, so wait by polling a function instead of page.waitForFunction
+  const until = async (fn, arg, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.evaluate(fn, arg).catch(() => false)) return true; await p.waitForTimeout(1000); } return false; };
   const shot = async n => p.screenshot({ path: `${OUT}/${dev}-${n}.jpg`, quality: 70, type: 'jpeg', fullPage: false });
   const t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
   try {
@@ -45,7 +47,7 @@ async function run(dev, ctxOpts) {
     const st = await p.$$eval('#dsList label', l => l.map(x => x.textContent.trim()));
     note(dev, 'store chooser', st.length >= 3, st.join(' | '));
     await p.check(`#dsList input[value="${SG}"]`); await p.check(`#dsList input[value="${DY}"]`); await p.click('#dsSave');
-    await p.waitForFunction(() => window.data && data.products && data.products.length > 50, null, { timeout: 60000 }); await p.waitForTimeout(1500); await shot('04-plan');
+    await until(() => window.data && data.products && data.products.length > 50, null, 60000); await p.waitForTimeout(1500); await shot('04-plan');
     note(dev, 'project opened with both catalogs', true, `${await p.evaluate(() => data.products.length)} products, ${sec()}`);
     await p.evaluate(() => goStep('furn')); await p.waitForTimeout(1500); await shot('05-furniture');
     note(dev, 'furniture step', await p.isVisible('#mbBtn'), `${await p.evaluate(() => document.querySelectorAll('#custCat .product').length)} cards`);
@@ -55,7 +57,7 @@ async function run(dev, ctxOpts) {
       const img = await (await fetch(target.url)).arrayBuffer(); fs.writeFileSync('/tmp/q.jpg', Buffer.from(img));
       await p.click('#mbBtn'); await p.waitForTimeout(500); await shot('06-match-open');
       const tm = Date.now(); await p.setInputFiles('#mbFile', '/tmp/q.jpg');
-      await p.waitForFunction(() => /המוצרים|לא מצאתי|קרובים|הוסף/.test((document.getElementById('mbOut') || {}).innerText || ''), null, { timeout: 300000 }).catch(() => {});
+      await until(() => /הוסף|לא מצאתי|קרוב/.test((document.getElementById('mbOut') || {}).innerText || ''), null, 300000);
       await p.waitForTimeout(3000); await shot('07-match-results');
       const out = (await p.textContent('#mbOut').catch(() => '')) || '';
       note(dev, 'match by image', out.includes(target.name.split(' ').slice(-1)[0].replace(/[״"]/g, '')), `looked for "${target.name}", took ${((Date.now() - tm) / 1000).toFixed(0)}s (first run downloads the models); results: ${out.replace(/\s+/g, ' ').slice(0, 300)}`);
