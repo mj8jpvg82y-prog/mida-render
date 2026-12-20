@@ -519,7 +519,9 @@ def read_woocommerce(site, opts, log):
 SITEMAPS = ["/product-sitemap.xml", "/wp-sitemap-posts-product-1.xml", "/sitemap_index.xml", "/sitemap.xml"]
 
 
-def sitemap_urls(site, log):
+def sitemap_urls(site, log, path_rx=None):
+    """path_rx (sf_store_sources.options.product_path): product pages that are not under /product(s)/, e.g. /catalog-products/"""
+    prx = re.compile(path_rx) if path_rx else re.compile(r"/(product|products)/")
     found = []
     todo = [site + s for s in SITEMAPS]
     done = set()
@@ -539,7 +541,7 @@ def sitemap_urls(site, log):
             todo += [l for l in locs if re.search(r"product", l, re.I)]
             continue
         mods = re.findall(r"<url>\s*<loc>\s*([^<\s]+)\s*</loc>\s*(?:<lastmod>([^<]+)</lastmod>)?", r.text)
-        found += [(l, m) for l, m in mods if re.search(r"/(product|products)/", l)]
+        found += [(l, m) for l, m in mods if prx.search(l)]
         if found and "product" in u:
             nxt = re.sub(r"(\d*)\.xml$", lambda m: f"{int(m.group(1) or 1) + 1}.xml", u)
             if nxt != u and nxt not in done:
@@ -552,7 +554,7 @@ def sitemap_urls(site, log):
 
 def read_sitemap(site, opts, log, known=(), woo_api=None):
     since = (opts or {}).get("sitemap_since") or ""
-    urls = sitemap_urls(site, log)
+    urls = sitemap_urls(site, log, (opts or {}).get("product_path"))
     log("sitemap", data={"product_urls": len(urls), "since": since or None})
     out = []
     for loc, lastmod in urls:
