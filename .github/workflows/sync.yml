@@ -1,0 +1,27 @@
+name: sync
+# Catalog sync robot (copy of Sofa-fit tools/sync/sync.py), run here because the private repo is out of Actions minutes.
+# Only ADDS new products; never updates or deletes. Unsure models go to sf_sync_pending for approval.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'dry_run | write | apply_approved', default: 'dry_run' }
+      store_id: { description: 'optional: only this store', default: '' }
+      max_new: { description: 'max new per store (cap 200)', default: '200' }
+concurrency: { group: catalog-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install requests
+      - env:
+          SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MODE: ${{ inputs.mode }}
+          STORE_ID: ${{ inputs.store_id }}
+          MAX_NEW: ${{ inputs.max_new }}
+          RUN_MINUTES: "45"
+        run: python sync/sync.py 2>&1 | tail -60
