@@ -1,0 +1,33 @@
+name: bench-real
+# Scores the private showroom photos against the catalog pictures prepared by an earlier bench run.
+# The private photos are fetched, prepared and scored inside one job and are never uploaded: only ranks (ids + scores) leave the runner.
+on:
+  workflow_dispatch:
+    inputs: { reuse: { description: 'bench run id with prep artifacts', default: '50099672684' } }
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { model: [clip-b32, siglip-b, dino-s, dino-b] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd bench && npm install --no-audit --no-fund >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'prep-*', path: bench/in, merge-multiple: true, run-id: '${{ inputs.reuse }}', github-token: '${{ github.token }}' }
+      - name: prepare private photos (stay on this runner)
+        env: { ONLY_REAL: '1', SHARD: '0', NSHARDS: '1', OUT: 'in', SUPABASE_SERVICE_ROLE_KEY: '${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' }
+        run: cd bench && node prep.mjs 2>&1 | grep -E "PREP|items" | tail -3
+      - env: { MODEL: '${{ matrix.model }}' }
+        run: cd bench && node eval.mjs 2>&1 | grep -v Warning | tail -40 && rm -f in/real_* /tmp/real_*
+      - uses: actions/upload-artifact@v4
+        with: { name: 'rank-${{ matrix.model }}', path: bench/rank_*.json, retention-days: 7 }
+  report:
+    needs: eval
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'rank-*', path: bench, merge-multiple: true }
+      - run: cd bench && node report.mjs

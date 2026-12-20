@@ -17,7 +17,7 @@ jobs:
         with: { node-version: "20" }
       - run: cd bench && npm install --no-audit --no-fund >/dev/null
       - name: prepare pictures
-        env: { SHARD: '${{ matrix.shard }}', NSHARDS: '12', SUPABASE_SERVICE_ROLE_KEY: '${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' }
+        env: { SHARD: '${{ matrix.shard }}', NSHARDS: '12' }  # no key: private photos never go into public artifacts
         run: |
           cd bench
           for s in 0 1 2 3 4 5 6 7; do SUB=$s NSUB=8 node --max-old-space-size=6000 prep.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning | tail -3 || echo "chunk $s failed"; done

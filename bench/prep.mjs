@@ -7,7 +7,7 @@ import { pipeline, RawImage } from '@huggingface/transformers';
 import fs from 'fs';
 const URL = 'https://bnfksfjpofnbgxlsuowz.supabase.co', KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '', STORE = '97987b5f-7c09-40fe-827b-fb8cf51b6568';
 const H = { apikey: KEY, ...(KEY.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {}) };
-const OUT = 'out'; fs.mkdirSync(OUT, { recursive: true });
+const OUT = process.env.OUT || 'out'; fs.mkdirSync(OUT, { recursive: true });
 const S = 336;
 const THING = ['couch', 'chair', 'bed', 'dining table', 'bench'], STUFF = ['table-merged', 'cabinet-merged', 'shelf'];
 const det = await pipeline('object-detection', 'Xenova/yolos-tiny', { dtype: 'q8' });
@@ -33,6 +33,7 @@ for (const p of prods) {
 }
 // real showroom photos (private table): only if the table exists and a key is given
 if (KEY) { try { const r = await fetch(`${URL}/rest/v1/sf_eval_images?select=id,product_id,img_b64`, { headers: H }); if (r.ok) for (const e of await r.json()) { const f = `/tmp/real_${e.id}.jpg`; fs.writeFileSync(f, Buffer.from(e.img_b64, 'base64')); const p = prods.find(x => x.id === e.product_id); items.push({ pid: e.product_id, cat: p ? p.category : null, kind: 'real', k: e.id, src: f }); } } catch (e) { console.log('no real photos', String(e).slice(0, 80)); } }
+if (process.env.ONLY_REAL) { const r = items.filter(x => x.kind === 'real'); items.length = 0; items.push(...r); }  // real photos only (catalog prep reused from an earlier run)
 console.log('items', items.length, 'products', prods.length);
 const SH = +(process.env.SHARD || 0), NS = +(process.env.NSHARDS || 1), SUB = +(process.env.SUB || 0), NSUB = +(process.env.NSUB || 1);
 const mine = (j) => j % NS === SH && Math.floor(j / NS) % NSUB === SUB;  // each sub-chunk runs in a fresh process (ONNX memory)
@@ -49,5 +50,5 @@ for (const [j, it] of items.entries()) {
   } catch (e) { it.err = String(e).slice(0, 100); }
   if (++i % 100 === 0) console.log('prep', i, '/', items.length, 'box', nb, 'mask', nm);
 }
-fs.writeFileSync(`${OUT}/items_${SH * 100 + SUB}.json`, JSON.stringify(items.filter((_, j) => mine(j))));
+fs.writeFileSync(`${OUT}/items_${process.env.ONLY_REAL ? 9999 : SH * 100 + SUB}.json`, JSON.stringify(items.filter((_, j) => mine(j))));
 console.log('PREP done', items.length, 'box', nb, 'mask', nm, 'errors', items.filter(x => x.err).length);
