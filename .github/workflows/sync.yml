@@ -7,6 +7,7 @@ on:
       mode: { description: 'dry_run | write | apply_approved', default: 'dry_run' }
       store_id: { description: 'optional: only this store', default: '' }
       max_new: { description: 'max new per store (cap 200)', default: '200' }
+      skip_no_dims: { description: '1 = add only models whose sizes are on the site', default: '1' }
 concurrency: { group: catalog-sync, cancel-in-progress: false }
 jobs:
   sync:
@@ -23,5 +24,6 @@ jobs:
           MODE: ${{ inputs.mode }}
           STORE_ID: ${{ inputs.store_id }}
           MAX_NEW: ${{ inputs.max_new }}
+          SKIP_NO_DIMS: ${{ inputs.skip_no_dims }}
           RUN_MINUTES: "45"
         run: python sync/sync.py 2>&1 | tail -60

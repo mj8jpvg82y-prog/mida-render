@@ -31,6 +31,7 @@ MODE = (os.environ.get("MODE") or "dry_run").strip()
 STORE_ID = (os.environ.get("STORE_ID") or "").strip()
 HARD_CAP = 200
 MAX_NEW = max(1, min(HARD_CAP, int(os.environ.get("MAX_NEW") or HARD_CAP)))
+SKIP_NO_DIMS = (os.environ.get("SKIP_NO_DIMS") or "").strip() in ("1", "true")
 RUN_MIN = float(os.environ.get("RUN_MINUTES") or 40)
 RUN = os.environ.get("GITHUB_RUN_ID") or ("sync-" + uuid.uuid4().hex[:8])
 T0 = time.time()
@@ -810,6 +811,8 @@ def sync_store(src):
             st["already_queued"] += 1; continue
         rec = p["rec"]
         if a == "add":
+            if SKIP_NO_DIMS and rec["estimated"]:
+                st["skipped_no_dims"] = st.get("skipped_no_dims", 0) + 1; continue  # owner's rule: only models with real sizes on the site
             if st["added"] >= cap:
                 st["capped"] += 1; continue
             row = product_row(sid, rec)
