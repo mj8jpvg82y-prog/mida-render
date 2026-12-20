@@ -47,7 +47,7 @@ async function run(dev, ctxOpts) {
     const st = await p.$$eval('#dsList label', l => l.map(x => x.textContent.trim()));
     note(dev, 'store chooser', st.length >= 3, st.join(' | '));
     await p.check(`#dsList input[value="${SG}"]`); await p.check(`#dsList input[value="${DY}"]`); await p.click('#dsSave');
-    await until(() => window.data && data.products && data.products.length > 50, null, 60000); await p.waitForTimeout(1500); await shot('04-plan');
+    await until(() => typeof data !== 'undefined' && data.products && data.products.length > 50, null, 60000); await p.waitForTimeout(1500); await shot('04-plan');
     note(dev, 'project opened with both catalogs', true, `${await p.evaluate(() => data.products.length)} products, ${sec()}`);
     await p.evaluate(() => goStep('furn')); await p.waitForTimeout(1500); await shot('05-furniture');
     note(dev, 'furniture step', await p.isVisible('#mbBtn'), `${await p.evaluate(() => document.querySelectorAll('#custCat .product').length)} cards`);
@@ -57,14 +57,15 @@ async function run(dev, ctxOpts) {
       const img = await (await fetch(target.url)).arrayBuffer(); fs.writeFileSync('/tmp/q.jpg', Buffer.from(img));
       await p.click('#mbBtn'); await p.waitForTimeout(500); await shot('06-match-open');
       const tm = Date.now(); await p.setInputFiles('#mbFile', '/tmp/q.jpg');
-      await until(() => /הוסף|לא מצאתי|קרוב/.test((document.getElementById('mbOut') || {}).innerText || ''), null, 300000);
+      await until(() => /הוספה לחדר|לא מצאתי|לא הצלחנו/.test((document.getElementById('mbOut') || {}).innerText || ''), null, 300000);
       await p.waitForTimeout(3000); await shot('07-match-results');
       const out = (await p.textContent('#mbOut').catch(() => '')) || '';
       note(dev, 'match by image', out.includes(target.name.split(' ').slice(-1)[0].replace(/[״"]/g, '')), `looked for "${target.name}", took ${((Date.now() - tm) / 1000).toFixed(0)}s (first run downloads the models); results: ${out.replace(/\s+/g, ' ').slice(0, 300)}`);
-      const add = await p.$('#mbOut button.pri, #mbOut [data-add]'); if (add) { await add.click(); await p.waitForTimeout(800); }
+      const add = p.locator('#mbOut button', { hasText: 'הוספה לחדר' }).first(); if (await add.count()) { await add.click(); await p.waitForTimeout(800); note(dev, 'added from the match', (await p.evaluate(() => (data.placed || []).length)) > 0); }
       await p.evaluate(() => { const x = document.getElementById('mbX'); if (x) x.click(); });
     } else note(dev, 'match by image', false, 'no sofa photo found');
     await p.evaluate(() => goStep('view3')); await p.waitForTimeout(20000); await shot('08-3d');
+    await shot('08b-3d');
     note(dev, '3D view', true, `${await p.evaluate(() => (data.placed || []).length)} pieces in the room`);
     await p.evaluate(() => goStep('quote')); await p.waitForTimeout(1200); await shot('09-quote');
     await p.evaluate(() => { window.print = () => {}; const b = document.getElementById('expOpen'); if (b) b.click(); }); await p.waitForTimeout(600); await shot('10-export');
