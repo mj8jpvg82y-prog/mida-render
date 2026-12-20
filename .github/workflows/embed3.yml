@@ -1,0 +1,27 @@
+name: embed3
+# SigLIP fingerprints (emb3) for "match by image". Daily for new photos, or by hand (all=true recomputes everything).
+on:
+  workflow_dispatch:
+    inputs:
+      all: { description: "Recompute every photo", type: boolean, default: false }
+  schedule:
+    - cron: "37 2 * * *"
+concurrency: { group: embed3, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy: { fail-fast: false, matrix: { shard: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd match && npm install --no-audit --no-fund >/dev/null
+      - env:
+          SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ONLY_NEW: ${{ (github.event_name == 'workflow_dispatch' && inputs.all) && '0' || '1' }}
+          SHARD: ${{ matrix.shard }}
+          NSHARDS: '6'
+        run: set -o pipefail; cd match && node embed3.mjs 2>&1 | grep -v "^\s*$" | grep -v Warning | tail -30
