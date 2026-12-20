@@ -36,5 +36,8 @@ jobs:
           RUN_MINUTES: "55"
           CROP_MAP: gen3d_in/map.json
           HF_DAILY_GPU_MIN: "39"
+          SS_STEPS: "25"
+          SLAT_STEPS: "25"
+          MESH_SIMPLIFY: "0.9"
           QUOTA_MARGIN_S: "60"
         run: python gen3d/gen3d.py
