@@ -615,12 +615,15 @@ def html_item(loc, page):
         if re.search(r'class="posted_in"', page) else []
     if not name:
         return None
+    # sizes often sit in the product attributes block ("מידות" heading + "140X50X36H ס"מ"), not in the description
+    body = strip_html(re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', page, flags=re.S | re.I))
+    dim_bits = [body[m.start():m.start() + 90] for m in re.finditer(r'מידות|Dimensions|גודל', body)][:4]
     try:
         price = float(str(price).replace(",", "")) if price else None
     except ValueError:
         price = None
     return {"source_url": loc, "name": strip_html(name), "site_cats": cats,
-            "text": " \n ".join(x for x in (strip_html(short.group(1)) if short else "", desc) if x),
+            "text": " \n ".join(x for x in (strip_html(short.group(1)) if short else "", desc, *dim_bits) if x),
             "price": price or None, "images": imgs, "alt_names": []}
 
 
