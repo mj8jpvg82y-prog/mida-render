@@ -8,7 +8,7 @@ on:
       store_id: { description: 'optional: only this store', default: '' }
       max_new: { description: 'max new per store (cap 200)', default: '200' }
       skip_no_dims: { description: '1 = add only models whose sizes are on the site', default: '1' }
-concurrency: { group: catalog-sync, cancel-in-progress: false }
+concurrency: { group: 'catalog-sync-${{ inputs.store_id }}', cancel-in-progress: false }
 jobs:
   sync:
     runs-on: ubuntu-latest
