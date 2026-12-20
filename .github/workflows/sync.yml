@@ -8,6 +8,7 @@ on:
       store_id: { description: 'optional: only this store', default: '' }
       max_new: { description: 'max new per store (cap 200)', default: '200' }
       skip_no_dims: { description: '1 = add only models whose sizes are on the site', default: '1' }
+      only_cats: { description: 'categories this round (empty = all)', default: 'sofa,corner,table,console,chair,dining,dchair,bar' }
 concurrency: { group: 'catalog-sync-${{ inputs.store_id }}', cancel-in-progress: false }
 jobs:
   sync:
@@ -25,5 +26,6 @@ jobs:
           STORE_ID: ${{ inputs.store_id }}
           MAX_NEW: ${{ inputs.max_new }}
           SKIP_NO_DIMS: ${{ inputs.skip_no_dims }}
+          ONLY_CATS: ${{ inputs.only_cats }}
           RUN_MINUTES: "45"
         run: python sync/sync.py 2>&1 | tail -60

@@ -699,12 +699,27 @@ READERS = {"woocommerce": read_woocommerce, "shopify": read_shopify, "sitemap": 
 # ======================================================================
 # decide what to do with one site product
 # ======================================================================
+# Owner's order: the main pieces first (living + dining), then bedrooms. Never kids, garden or office furniture.
+ONLY_CATS = {c.strip() for c in (os.environ.get("ONLY_CATS") or "").split(",") if c.strip()}
+NOT_HOME_RX = re.compile(r"ילד|ילדים|תינוק|נוער|גן\b|גינה|גינת|חוץ|מרפסת|שיזוף|בריכה|משרד|ארגונומ|גיימינג|"
+                         r"kid|child|junior|baby|garden|outdoor|patio|balcony|pool|sunbed|lounger|office|desk chair|gaming", re.I)
+
+
+def not_home(it):
+    blob = " ".join([it.get("name") or "", " ".join(it.get("site_cats") or []), unquote(it.get("source_url") or "")])
+    return bool(NOT_HOME_RX.search(blob))
+
+
 def plan_item(it, idx):
     """-> dict(action=skip|existing|queued|add|pending, ...)"""
     name = it["name"]
+    if not_home(it):
+        return {"action": "skip", "why": "kids / garden / office"}
     cat, sure, why = categorize(name, it.get("site_cats"))
     if cat is None:
         return {"action": "skip", "why": why}
+    if ONLY_CATS and cat not in ONLY_CATS:
+        return {"action": "skip", "why": f"{cat} not in this round"}
     d = parse_dims(it.get("text", ""), cat, name)
     if cat == "table" and (d.get("height") or 0) >= 65 and (d.get("width") or 0) >= 70:
         cat = "dining"  # a plain "שולחן" at dining height
