@@ -4,8 +4,6 @@ name: regen2
 # Hourly: each run uses what is left of the owner's daily cap (39 GPU minutes) and exits at once when none is left.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "11 * * * *"
 concurrency:
   group: regen
   cancel-in-progress: false
