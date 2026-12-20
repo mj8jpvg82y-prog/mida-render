@@ -1,0 +1,14 @@
+name: verify3
+# Checks the live "match by image" search on the private showroom photos (photos never leave the runner).
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd match && npm install --no-audit --no-fund >/dev/null
+      - env: { SUPABASE_URL: 'https://bnfksfjpofnbgxlsuowz.supabase.co', SUPABASE_SERVICE_ROLE_KEY: '${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}' }
+        run: cd match && node verify3.mjs 2>&1 | grep -E "photo|VERIFY"
