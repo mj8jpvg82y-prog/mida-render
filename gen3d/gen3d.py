@@ -225,7 +225,21 @@ def pick_products():
 
 
 # ---------- image prep ----------
+CROP_MAP = {}
+if os.environ.get("CROP_MAP") and os.path.exists(os.environ["CROP_MAP"]):
+    CROP_MAP = json.load(open(os.environ["CROP_MAP"]))  # photo url -> the same photo cut to the main piece (match/crop.mjs)
+
+
 def prep_image(url, tmp):
+    if url in CROP_MAP and os.path.exists(CROP_MAP[url]):
+        url = "file://" + os.path.abspath(CROP_MAP[url])
+    if url.startswith("file://"):
+        im = Image.open(url[7:])
+        im = im.convert("RGBA") if im.mode in ("P", "LA", "RGBA") else im.convert("RGB")
+        im.thumbnail((1024, 1024))
+        p = os.path.join(tmp, f"in{len(os.listdir(tmp))}.png")
+        im.save(p)
+        return p
     if url.startswith("data:"):
         import base64
         raw = base64.b64decode(url.split(",", 1)[1])
