@@ -354,6 +354,12 @@ def norm_name(s):
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
+def model_word(s):
+    """The model's own name after "דגם" ("כורסא אלגנטית דגם Jade | Milano" -> "jade"), or ""."""
+    m = re.search(r"דגם\s+([^\s|]+)", html.unescape(s or ""))
+    return m.group(1).strip().lower() if m else ""
+
+
 def core_name(s):
     toks = [t for t in norm_name(s).split() if t not in TYPE_WORDS]
     return " ".join(toks)
@@ -410,7 +416,7 @@ class Index:
         u = norm_url(source_url)
         if u in self.urls:
             return "existing", self.urls[u], "source_url"
-        if u in self.pending_urls:
+        if self.pending_urls.get(u, "superseded") != "superseded":  # superseded: look at it again
             return "queued", None, self.pending_urls[u]
         n = norm_name(name)
         if n in self.names:
@@ -426,8 +432,12 @@ class Index:
         alts = [norm_name(a).replace(" ", "") for a in alt_names if a]
         sig = sig_tokens(name)
         best = None
+        mw = model_word(name)
         for it in self.items:
             if GROUP.get(it["category"]) != GROUP.get(category) or not it["core"]:
+                continue
+            iw = model_word(it["name"])
+            if mw and iw and mw != iw:  # "... דגם Emma" vs "... דגם Mia": two models, whatever the other words
                 continue
             if it["core"] == core:
                 return "doubt", it["id"], f"same model name as '{it['name']}' ({it['category']})"
