@@ -1,0 +1,23 @@
+name: fill-prices
+# Fill missing prices of one store from its WooCommerce Store API (owner's request, Dec 21: Milano hides prices on the page)
+on:
+  workflow_dispatch:
+    inputs:
+      store_id: { description: 'store id', required: true }
+      site: { description: 'site address, e.g. https://milano-il.com', required: true }
+permissions: { contents: read }
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install requests
+      - env:
+          SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          STORE_ID: ${{ inputs.store_id }}
+          SITE: ${{ inputs.site }}
+        run: python sync/fill_prices.py
