@@ -15,6 +15,7 @@ if (IDS.length) prods = await (await fetch(`${URL}/rest/v1/sf_products?id=in.(${
 else {
   prods = await (await fetch(`${URL}/rest/v1/sf_products?glb_url=is.null&image_url=not.is.null&category=in.(${CATS.join(',')})&select=id,name,store_id,category,image_url,images&limit=5000`, { headers: { apikey: PUB } })).json();
   const so = p => { const i = SORDER.indexOf(p.store_id); return i < 0 ? 99 : i; };
+  if (process.env.ONLY_STORES) { const only = process.env.ONLY_STORES.split(','); prods = prods.filter(p => only.includes(p.store_id)); }
   prods.sort((a, b) => so(a) - so(b) || CATS.indexOf(a.category) - CATS.indexOf(b.category));
   prods = prods.slice(0, +(process.env.AUTO_N || 80));
 }

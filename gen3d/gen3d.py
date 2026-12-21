@@ -48,6 +48,7 @@ MAX_FILE = float(os.environ.get("MAX_FILE_MB") or 8) * 1024 * 1024
 RUN = os.environ.get("GITHUB_RUN_ID") or uuid.uuid4().hex[:8]
 SPACES = [s.strip() for s in (os.environ.get("SPACES") or "trellis-community/TRELLIS,tencent/Hunyuan3D-2.1,tencent/Hunyuan3D-2").split(",") if s.strip()]
 # store order: pilot (Sofa Gallery) first, then Dyego, then Namal; new stores are added after these automatically
+ONLY_STORES = {x.strip() for x in (os.environ.get("ONLY_STORES") or "").split(",") if x.strip()}
 STORE_ORDER = [x.strip() for x in (os.environ.get("STORE_ORDER") or
     "97987b5f-7c09-40fe-827b-fb8cf51b6568,6ef2933d-9725-4a92-871b-93410e7e4106,8f9a625e-4f49-4954-a4f3-4e3e25dd9b61").split(",") if x.strip()]
 SEED_PER_CAT = int(os.environ.get("SEED_PER_CAT") or 2)
@@ -191,6 +192,8 @@ def pick_products():
         f = bad.get(p["id"], [])
         return len(f) >= 2 or any(time.mktime(time.strptime(x[:19], "%Y-%m-%dT%H:%M:%S")) > recent for x in f)
     rows = [p for p in rows if p.get("category") in CAT_ORDER and not skip(p)]
+    if ONLY_STORES:  # owner's choice: only these stores for now, the rest wait
+        rows = [p for p in rows if p["store_id"] in ONLY_STORES]
     if STORE_ID:
         rows = [p for p in rows if p["store_id"] == STORE_ID]
     others = sorted({p["store_id"] for p in rows} - set(STORE_ORDER))

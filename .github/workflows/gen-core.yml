@@ -17,6 +17,8 @@ jobs:
     env:
       STORE_ORDER: "97987b5f-7c09-40fe-827b-fb8cf51b6568,6ef2933d-9725-4a92-871b-93410e7e4106,8f9a625e-4f49-4954-a4f3-4e3e25dd9b61,0e847bb2-fe89-4c9c-aa5b-4df52d5f9bb6"
       CAT_ORDER: "sofa,corner,chair,table,console,dining,dchair,bar"
+      # owner (Dec 21): Sofa Gallery and Dyego now, then Milano; the other stores wait
+      ONLY_STORES: "97987b5f-7c09-40fe-827b-fb8cf51b6568,6ef2933d-9725-4a92-871b-93410e7e4106"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
