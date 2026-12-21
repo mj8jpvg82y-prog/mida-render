@@ -620,10 +620,13 @@ def html_item(loc, page):
     # sizes often sit in the product attributes block ("מידות" heading + "140X50X36H ס"מ"), not in the description
     body = strip_html(re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', page, flags=re.S | re.I))
     dim_bits = [body[m.start():m.start() + 90] for m in re.finditer(r'מידות|Dimensions|גודל', body)][:4]
+    # some sites show each size under its own heading ("אורך" / "250 ס״מ" / "עומק" / "130 ס״מ")
+    dim_bits += [body[m.start():m.start() + 40] for m in re.finditer(r'(?<![א-ת])(?:אורך|רוחב|עומק|גובה|קוטר)(?![א-ת])\s*[:\-–]?\s*\d', body)][:8]
     try:
         price = float(str(price).replace(",", "")) if price else None
     except ValueError:
         price = None
+    name = re.sub(r"\s*\|\s*[^|]{2,30}$", "", strip_html(name)) if "|" in name else name  # "דגם Emma | Milano": drop the site name
     return {"source_url": loc, "name": strip_html(name), "site_cats": cats,
             "text": " \n ".join(x for x in (strip_html(short.group(1)) if short else "", desc, *dim_bits) if x),
             "price": price or None, "images": imgs, "alt_names": []}
