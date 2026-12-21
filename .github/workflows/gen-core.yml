@@ -47,6 +47,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           MODE: run
           PRIORITY_ONLY: "0"
+          FILL_FROM_CATALOG: "1"
           LIMIT: "100"
           RUN_MINUTES: "120"
           CROP_MAP: gen3d_in/map.json

@@ -63,6 +63,7 @@ PRIORITY_ONLY = (os.environ.get("PRIORITY_ONLY") or "1").strip() not in ("0", "f
 MULTI_VIEWS = max(1, min(6, int(os.environ.get("MULTI_VIEWS") or 4)))
 # review mode (default): the new model is saved next to the old one ({pid}-ai-multi.glb) and NOT shown in the app
 # until the owner approves it on review.html; REVIEW=0 attaches it to the product right away
+FILL = (os.environ.get("FILL_FROM_CATALOG") or "0").strip() in ("1", "true", "yes")  # after the owner list, the rest of the catalog
 REVIEW = (os.environ.get("REVIEW") or "1").strip() not in ("0", "false", "no")
 # owner's choice (Dec 2): catalog products show the new model right away; a store owner's draft still waits for the owner
 AUTO_APPROVE = (os.environ.get("AUTO_APPROVE") or "1").strip() not in ("0", "false", "no")
@@ -180,6 +181,22 @@ def pick_products():
             return len(f) >= 2 or any(time.mktime(time.strptime(x[:19], "%Y-%m-%dT%H:%M:%S")) > recent for x in f)
         rows = [p for p in rows if p["id"] not in done and not bad(p) and (not STORE_ID or p["store_id"] == STORE_ID)]
         log("phase: owner list, several photos per model, waiting for owner review", data={"priority": len(rows), "views": MULTI_VIEWS})
+        if len(rows) < LIMIT and FILL:
+            # the owner's list is done: go on with the rest of the catalog (ONLY_STORES, store and category order)
+            seen = {p["id"] for p in rows}
+            more = rest("GET", f"sf_products?glb_url=is.null&image_url=not.is.null&draft=eq.false&select={cols}&limit=5000")
+            fails = {}
+            for m in rest("GET", "sf_models?status=eq.failed&select=product_id,created_at&limit=5000"):
+                fails.setdefault(m["product_id"], []).append(m["created_at"])
+            def bad2(p):
+                f = fails.get(p["id"], [])
+                return len(f) >= 2 or any(time.mktime(time.strptime(x[:19], "%Y-%m-%dT%H:%M:%S")) > recent for x in f)
+            more = [p for p in more if p["id"] not in seen and p.get("category") in CAT_ORDER and not bad2(p)
+                    and (not ONLY_STORES or p["store_id"] in ONLY_STORES) and (not STORE_ID or p["store_id"] == STORE_ID)]
+            so = lambda p: STORE_ORDER.index(p["store_id"]) if p["store_id"] in STORE_ORDER else 999
+            more.sort(key=lambda p: (so(p), CAT_ORDER.index(p["category"]), p["name"] or ""))
+            log("phase: rest of the catalog", data={"pending": len(more)})
+            rows += more
         return rows[:LIMIT]
     rows = rest("GET", f"sf_products?glb_url=is.null&image_url=not.is.null&select={cols}&limit=5000")
     have = rest("GET", "sf_products?glb_url=not.is.null&select=store_id,category&limit=5000")
