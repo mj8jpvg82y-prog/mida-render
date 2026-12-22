@@ -184,7 +184,14 @@ def pick_products():
         if len(rows) < LIMIT and FILL:
             # the owner's list is done: go on with the rest of the catalog (ONLY_STORES, store and category order)
             seen = {p["id"] for p in rows}
-            more = rest("GET", f"sf_products?glb_url=is.null&image_url=not.is.null&draft=eq.false&select={cols}&limit=5000")
+            # the server returns 1000 rows at most per request: ask only for the wanted stores, page by page
+            only = f"&store_id=in.({','.join(sorted(ONLY_STORES))})" if ONLY_STORES else ""
+            more = []
+            while True:
+                part = rest("GET", f"sf_products?glb_url=is.null&image_url=not.is.null&draft=eq.false{only}&select={cols}&order=id&limit=1000&offset={len(more)}")
+                more += part
+                if len(part) < 1000:
+                    break
             fails = {}
             for m in rest("GET", "sf_models?status=eq.failed&select=product_id,created_at&limit=5000"):
                 fails.setdefault(m["product_id"], []).append(m["created_at"])

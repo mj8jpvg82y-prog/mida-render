@@ -13,10 +13,17 @@ const CATS = (process.env.AUTO_CATS || 'sofa,corner,chair,table,console,dining,d
 let prods;
 if (IDS.length) prods = await (await fetch(`${URL}/rest/v1/sf_products?id=in.(${IDS.join(',')})&select=id,name,image_url,images`, { headers: { apikey: PUB } })).json();
 else {
-  prods = await (await fetch(`${URL}/rest/v1/sf_products?glb_url=is.null&image_url=not.is.null&category=in.(${CATS.join(',')})&select=id,name,store_id,category,image_url,images&limit=5000`, { headers: { apikey: PUB } })).json();
+  // the server returns 1000 rows at most per request: ask only for the wanted stores, page by page
+  const only = process.env.ONLY_STORES ? `&store_id=in.(${process.env.ONLY_STORES})` : '';
+  prods = [];
+  for (;;) {
+    const part = await (await fetch(`${URL}/rest/v1/sf_products?glb_url=is.null&image_url=not.is.null&draft=eq.false&category=in.(${CATS.join(',')})${only}&select=id,name,store_id,category,image_url,images&order=id&limit=1000&offset=${prods.length}`, { headers: { apikey: PUB } })).json();
+    prods.push(...part);
+    if (part.length < 1000) break;
+  }
   const so = p => { const i = SORDER.indexOf(p.store_id); return i < 0 ? 99 : i; };
   if (process.env.ONLY_STORES) { const only = process.env.ONLY_STORES.split(','); prods = prods.filter(p => only.includes(p.store_id)); }
-  prods.sort((a, b) => so(a) - so(b) || CATS.indexOf(a.category) - CATS.indexOf(b.category));
+  prods.sort((a, b) => so(a) - so(b) || CATS.indexOf(a.category) - CATS.indexOf(b.category) || ((a.name || '') < (b.name || '') ? -1 : (a.name || '') > (b.name || '') ? 1 : 0)); // same order as gen3d.py
   prods = prods.slice(0, +(process.env.AUTO_N || 80));
 }
 const map = {}; let cut = 0, kept = 0;
