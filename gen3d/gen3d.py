@@ -30,8 +30,14 @@ RESERVE_S = float(os.environ.get("CALL_RESERVE_S") or (200 if (os.environ.get("M
 
 def quota_window():
     """(seconds used in the current HF window, when it resets as epoch or None)."""
-    since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 2 * 86400))
-    rows = rest("GET", f"sf_gpu_use?at=gte.{since}&select=at,seconds&order=at&limit=5000")
+    # Walk the windows from a fixed start. A sliding "last 2 days" start cut the first window in the middle and moved
+    # every window after it, so on Dec 22 half of the previous day was counted as today's use.
+    rows = []
+    while True:
+        part = rest("GET", f"sf_gpu_use?at=gte.2026-12-20T00:00:00Z&select=at,seconds&order=at,id&limit=1000&offset={len(rows)}")
+        rows += part
+        if len(part) < 1000:
+            break
     ws, used = None, 0.0
     for r in rows:
         t = calendar.timegm(time.strptime(r["at"][:19], "%Y-%m-%dT%H:%M:%S"))
