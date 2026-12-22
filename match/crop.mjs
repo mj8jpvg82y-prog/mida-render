@@ -23,7 +23,8 @@ else {
   }
   const so = p => { const i = SORDER.indexOf(p.store_id); return i < 0 ? 99 : i; };
   if (process.env.ONLY_STORES) { const only = process.env.ONLY_STORES.split(','); prods = prods.filter(p => only.includes(p.store_id)); }
-  prods.sort((a, b) => so(a) - so(b) || CATS.indexOf(a.category) - CATS.indexOf(b.category) || ((a.name || '') < (b.name || '') ? -1 : (a.name || '') > (b.name || '') ? 1 : 0)); // same order as gen3d.py
+  const FIRST = (process.env.FIRST_CATS || '').split(',').filter(Boolean), late = p => FIRST.includes(p.category) ? 0 : 1;
+  prods.sort((a, b) => late(a) - late(b) || so(a) - so(b) || CATS.indexOf(a.category) - CATS.indexOf(b.category) || ((a.name || '') < (b.name || '') ? -1 : (a.name || '') > (b.name || '') ? 1 : 0)); // same order as gen3d.py
   prods = prods.slice(0, +(process.env.AUTO_N || 80));
 }
 const map = {}; let cut = 0, kept = 0;

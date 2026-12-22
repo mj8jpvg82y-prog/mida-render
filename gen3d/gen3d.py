@@ -63,6 +63,7 @@ PRIORITY_ONLY = (os.environ.get("PRIORITY_ONLY") or "1").strip() not in ("0", "f
 MULTI_VIEWS = max(1, min(6, int(os.environ.get("MULTI_VIEWS") or 4)))
 # review mode (default): the new model is saved next to the old one ({pid}-ai-multi.glb) and NOT shown in the app
 # until the owner approves it on review.html; REVIEW=0 attaches it to the product right away
+FIRST_CATS = {x.strip() for x in (os.environ.get("FIRST_CATS") or "").split(",") if x.strip()}  # these categories first, in every store
 FILL = (os.environ.get("FILL_FROM_CATALOG") or "0").strip() in ("1", "true", "yes")  # after the owner list, the rest of the catalog
 REVIEW = (os.environ.get("REVIEW") or "1").strip() not in ("0", "false", "no")
 # owner's choice (Dec 2): catalog products show the new model right away; a store owner's draft still waits for the owner
@@ -201,7 +202,7 @@ def pick_products():
             more = [p for p in more if p["id"] not in seen and p.get("category") in CAT_ORDER and not bad2(p)
                     and (not ONLY_STORES or p["store_id"] in ONLY_STORES) and (not STORE_ID or p["store_id"] == STORE_ID)]
             so = lambda p: STORE_ORDER.index(p["store_id"]) if p["store_id"] in STORE_ORDER else 999
-            more.sort(key=lambda p: (so(p), CAT_ORDER.index(p["category"]), p["name"] or ""))
+            more.sort(key=lambda p: (p["category"] not in FIRST_CATS, so(p), CAT_ORDER.index(p["category"]), p["name"] or ""))
             log("phase: rest of the catalog", data={"pending": len(more)})
             rows += more
         return rows[:LIMIT]
