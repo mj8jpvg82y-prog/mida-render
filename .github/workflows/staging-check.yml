@@ -16,7 +16,7 @@ jobs:
           import { chromium, devices } from 'playwright';
           const b = await chromium.launch(), p = await (await b.newContext(devices['iPhone 13'])).newPage(), hosts = new Set(), errs = [];
           p.on('request', r => hosts.add(new URL(r.url()).host)); p.on('pageerror', e => errs.push(e.message));
-          await p.goto(process.env.U, { waitUntil: 'networkidle' }); console.log('landed', new URL(p.url()).host, '|', await p.title());
+          await p.goto(process.env.U, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); console.log('landed', new URL(p.url()).host, '|', await p.title());
           console.log('band', await p.locator('#stagingBand').count()); const c = p.locator('#entry [data-m="customer"]');
           if (await c.count()) { await c.click(); await p.waitForTimeout(4000); console.log('stores', (await p.locator('#pickList').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)); }
           console.log('servers', [...hosts].filter(h => h.includes('supabase')).join(','), '| errors', errs.join(';') || 'none'); await b.close();
