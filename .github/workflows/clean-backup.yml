@@ -1,0 +1,21 @@
+name: clean-backup
+# One-off (owner's approval, Dec 23): free the storage taken by old 3D originals. A copy is kept here for 90 days first.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      EXPECT: "215"
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - env: { STEP: save }
+        run: python gen3d/clean_backup.py
+      - uses: actions/upload-artifact@v4
+        with: { name: old-3d-originals, path: old, retention-days: 90, compression-level: 1, if-no-files-found: error }
+      - env: { STEP: delete }
+        run: python gen3d/clean_backup.py
