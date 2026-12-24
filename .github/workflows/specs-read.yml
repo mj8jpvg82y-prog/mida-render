@@ -2,7 +2,7 @@ name: specs-read
 # Reads the public product pages of a store's site (sizes, materials, options) into an artifact. No secrets, writes nothing to any database.
 on:
   workflow_dispatch:
-    inputs: { site: { description: 'https://…', default: 'https://sofagallery.co.il' } }
+    inputs: { site: { description: 'https://…', default: 'https://sofagallery.co.il' }, handles: { description: 'product pages to read, separated by spaces; empty = only the list', default: '' } }
 permissions: { contents: read }
 jobs:
   read:
@@ -10,14 +10,14 @@ jobs:
     timeout-minutes: 40
     steps:
       - run: pip install -q requests beautifulsoup4
-      - env: { SITE: "${{ inputs.site }}" }
+      - env: { SITE: "${{ inputs.site }}", WANT: "${{ inputs.handles }}" }
         run: |
           cat > r.py <<'PY'
           import json, os, re, time, requests
           from urllib.parse import quote
           from bs4 import BeautifulSoup
           S = os.environ["SITE"].rstrip("/"); H = {"User-Agent": "Mozilla/5.0 (compatible; Auro-catalog/1.0)"}
-          T0 = time.time(); codes = {}
+          T0 = time.time(); codes = {}; WANT = set(os.environ["WANT"].split())
           def get(u, **k):
               for i in range(2):
                   try:
@@ -40,12 +40,12 @@ jobs:
               return re.sub(r"\n\s*\n+", "\n", b.get_text("\n")).strip()
           out, bad = [], 0
           for n, x in enumerate(P):
-              r = get(S + "/products/" + quote(x["handle"])) if bad < 8 and time.time() - T0 < 1500 else None; time.sleep(0.6)
-              ok = r is not None and r.status_code == 200; bad = 0 if ok else bad + 1
+              go = x["handle"] in WANT and bad < 8 and time.time() - T0 < 1500; r = get(S + "/products/" + quote(x["handle"])) if go else None; time.sleep(0.8 if go else 0)
+              ok = r is not None and r.status_code == 200; bad = bad + 1 if go and not ok else 0 if ok else bad
               out.append({"handle": x["handle"], "title": x["title"], "type": x.get("product_type"), "tags": x.get("tags"), "options": x.get("options"),
                           "variants": [{k: v.get(k) for k in ("title", "price", "available")} for v in x.get("variants", [])], "images": [i["src"] for i in x.get("images", [])][:4],
                           "body": text(x.get("body_html")), "page": text(r.text)[:6000] if ok else None})
-              if n % 50 == 0: print(n, round(time.time() - T0), "s", codes, flush=True)
+              if go and n % 20 == 0: print(n, round(time.time() - T0), "s", codes, flush=True)
           json.dump(out, open("specs.json", "w"), ensure_ascii=False)
           print("pages", sum(1 for o in out if o["page"]), "of", len(out), codes)
           PY
