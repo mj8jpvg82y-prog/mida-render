@@ -71,8 +71,8 @@ def shopify_page(t):
     a = [num(x[0] or x[1]) for x in re.findall(AMT, seg)]
     pct = [int(x) for x in re.findall(r"[-−–]\s*(\d{1,2})\s*%", seg)]
     for i in range(len(a) - 1):
-        lo, hi = sorted((a[i], a[i + 1]))
-        if lo and hi and lo < hi and any(abs((1 - lo / hi) * 100 - p) <= 1 for p in pct):
+        lo, hi = sorted((a[i] or 0, a[i + 1] or 0))
+        if lo and lo < hi and any(abs((1 - lo / hi) * 100 - p) <= 1 for p in pct):
             return hi, lo
     return None
 
@@ -184,6 +184,11 @@ def size_label(t):
 
 def main():
     src = [x for x in s.get_all("sf_store_sources?select=*,sf_stores(name)&enabled=eq.true") if not ONLY or x["store_id"] == ONLY]
+    # the regular price goes up when a sale is found, so the app must already know how to show the sale beside it
+    if not DRY:
+        r = get("https://auro-design.vercel.app/app.html")
+        if not r or "function onSale(" not in r.text:
+            s.log("prices: stopped, the live app does not show sales yet (merge the prices PR)", "error"); sys.exit(1)
     # both weekly starts can pass the hour check when GitHub is late: the second one stops here
     if not DRY and os.environ.get("ONCE") and s.rest("GET", f"sf_price_runs?select=id&stores=not.is.null&at=gte.{TODAY}T00:00:00Z&limit=1"):
         print("already done today"); return
