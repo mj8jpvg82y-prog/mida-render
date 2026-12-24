@@ -1,0 +1,45 @@
+name: prices
+# Prices and sales of every store, every Sunday at 10:00 Israel time (owner's request, Dec 24).
+# GitHub's clock is UTC and has no summer time, so two starts are set before 10:00 and the job waits for 10:00; only the one that fits the season runs.
+on:
+  schedule:
+    - cron: '35 6 * * 0'
+    - cron: '35 7 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'dry | write', default: 'dry' }
+      store_id: { description: 'optional: only this store', default: '' }
+permissions: { contents: read, actions: write }
+concurrency: { group: prices, cancel-in-progress: false }
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - id: when
+        if: github.event_name == 'schedule'
+        run: |
+          h=$(TZ=Asia/Jerusalem date +%H); echo "Israel hour $h"
+          if [ "$h" = 08 ]; then echo "go=no" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "$h" = 09 ]; then s=$(( $(TZ=Asia/Jerusalem date -d '10:00' +%s) - $(date +%s) )); echo "waiting $s seconds"; [ $s -gt 0 ] && sleep $s; fi
+          echo "go=yes" >> $GITHUB_OUTPUT
+      - if: steps.when.outputs.go != 'no'
+        uses: actions/checkout@v4
+      - if: steps.when.outputs.go != 'no'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - if: steps.when.outputs.go != 'no'
+        env:
+          SUPABASE_URL: https://bnfksfjpofnbgxlsuowz.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
+          STORE_ID: ${{ inputs.store_id }}
+          ONCE: ${{ github.event_name == 'schedule' && '1' || '' }}
+        run: pip install -q requests && python sync/prices.py
+      - if: always() && steps.when.outputs.go != 'no'
+        uses: actions/upload-artifact@v4
+        with: { name: prices, path: prices.json, retention-days: 30, if-no-files-found: ignore }
+      # GitHub turns off the schedule of a public repo after 60 quiet days; turning it on again every week keeps it alive
+      - if: github.event_name == 'schedule'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/prices.yml/enable || true
