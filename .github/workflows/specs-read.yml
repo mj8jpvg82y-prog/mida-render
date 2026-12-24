@@ -1,0 +1,51 @@
+name: specs-read
+# Reads the public product pages of a store's site (sizes, materials, options) into an artifact. No secrets, writes nothing to any database.
+on:
+  workflow_dispatch:
+    inputs: { site: { description: 'https://…', default: 'https://sofagallery.co.il' } }
+permissions: { contents: read }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - run: pip install -q requests beautifulsoup4
+      - env: { SITE: "${{ inputs.site }}" }
+        run: |
+          cat > r.py <<'PY'
+          import json, os, re, time, requests
+          from urllib.parse import quote
+          from bs4 import BeautifulSoup
+          S = os.environ["SITE"].rstrip("/"); H = {"User-Agent": "Mozilla/5.0 (compatible; Auro-catalog/1.0)"}
+          def get(u, **k):
+              for i in range(3):
+                  try:
+                      r = requests.get(u, headers=H, timeout=40, **k)
+                      if r.status_code not in (429, 503): return r
+                  except requests.RequestException: pass
+                  time.sleep(6 * (i + 1))
+              return None
+          P, seen = [], set()
+          for pg in range(1, 40):
+              r = get(S + "/products.json", params={"limit": 250, "page": pg})
+              a = (r.json().get("products") if r is not None and r.status_code == 200 else None) or []
+              n = [x for x in a if x["id"] not in seen]
+              if not n: break
+              seen |= {x["id"] for x in n}; P += n
+          print("products", len(P))
+          def text(h):
+              b = BeautifulSoup(h or "", "html.parser")
+              for t in b(["script", "style", "noscript", "header", "footer", "nav"]): t.decompose()
+              return re.sub(r"\n\s*\n+", "\n", b.get_text("\n")).strip()
+          out = []
+          for x in P:
+              r = get(S + "/products/" + quote(x["handle"])); time.sleep(1.0)
+              out.append({"handle": x["handle"], "title": x["title"], "type": x.get("product_type"), "tags": x.get("tags"), "options": x.get("options"),
+                          "variants": [{k: v.get(k) for k in ("title", "price", "available")} for v in x.get("variants", [])], "images": [i["src"] for i in x.get("images", [])][:4],
+                          "body": text(x.get("body_html")), "page": text(r.text)[:6000] if r is not None and r.status_code == 200 else None, "status": r.status_code if r is not None else 0})
+          json.dump(out, open("specs.json", "w"), ensure_ascii=False)
+          print("pages", sum(1 for o in out if o["page"]), "of", len(out))
+          PY
+          python3 r.py
+      - uses: actions/upload-artifact@v4
+        with: { name: specs, path: specs.json, retention-days: 7 }
