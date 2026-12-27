@@ -188,7 +188,7 @@ def main():
     if not DRY:
         r = get("https://auro-design.vercel.app/app.html")
         if not r or "function onSale(" not in r.text:
-            s.log("prices: stopped, the live app does not show sales yet (merge the prices PR)", "error"); sys.exit(1)
+            s.log("prices: stopped, the live app does not show sales yet (merge the prices PR)", "error"); sys.exit(0 if os.environ.get("ONCE") else 1)
     # both weekly starts can pass the hour check when GitHub is late: the second one stops here
     if not DRY and os.environ.get("ONCE") and s.rest("GET", f"sf_price_runs?select=id&stores=not.is.null&at=gte.{TODAY}T00:00:00Z&limit=1"):
         print("already done today"); return

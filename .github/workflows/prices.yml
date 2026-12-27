@@ -1,8 +1,15 @@
 name: prices
 # Prices and sales of every store, every Sunday at 10:00 Israel time (owner's request, Dec 24).
-# GitHub's clock is UTC and has no summer time, so two starts are set before 10:00 and the job waits for 10:00; only the one that fits the season runs.
+# GitHub starts scheduled jobs late, sometimes by hours (Dec 27: seven hours). So there are several starts from Saturday night on.
+# The first one that is up to 3.5 hours early waits for 10:00; an earlier one leaves at once; the ones after it find that the day is done.
 on:
   schedule:
+    - cron: '35 20 * * 6'
+    - cron: '35 22 * * 6'
+    - cron: '35 0 * * 0'
+    - cron: '35 2 * * 0'
+    - cron: '35 4 * * 0'
+    - cron: '35 5 * * 0'
     - cron: '35 6 * * 0'
     - cron: '35 7 * * 0'
   workflow_dispatch:
@@ -14,14 +21,16 @@ concurrency: { group: prices, cancel-in-progress: false }
 jobs:
   prices:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 355
     steps:
       - id: when
         if: github.event_name == 'schedule'
         run: |
-          h=$(TZ=Asia/Jerusalem date +%H); echo "Israel hour $h"
-          if [ "$h" = 08 ]; then echo "go=no" >> $GITHUB_OUTPUT; exit 0; fi
-          if [ "$h" = 09 ]; then s=$(( $(TZ=Asia/Jerusalem date -d '10:00' +%s) - $(date +%s) )); echo "waiting $s seconds"; [ $s -gt 0 ] && sleep $s; fi
+          export TZ=Asia/Jerusalem
+          case $(date +%u) in 6) t=$(date -d 'tomorrow 10:00' +%s);; 7) t=$(date -d 'today 10:00' +%s);; *) echo "not Sunday any more"; echo "go=no" >> $GITHUB_OUTPUT; exit 0;; esac
+          s=$(( t - $(date +%s) )); echo "$(date), $s seconds to 10:00"
+          if [ $s -gt 12600 ]; then echo "too early, a later start will do it"; echo "go=no" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ $s -gt 0 ]; then sleep $s; fi
           echo "go=yes" >> $GITHUB_OUTPUT
       - if: steps.when.outputs.go != 'no'
         uses: actions/checkout@v4
