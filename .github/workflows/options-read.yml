@@ -35,6 +35,8 @@ jobs:
               if len(W) > 60:  # many pages: only the size choices and the measures
                   b = BeautifulSoup(r.text, "html.parser"); wrap = b.select_one(".milano-length-wrap")
                   out.append({"url": u, "page": r.status_code, "title": [x.get_text(strip=True) for x in b.select("[class$=-title]") if "בחירת" in x.get_text()][:3],
+                              "calc": [{k: v for k, v in e.attrs.items() if k.startswith("data-")} | {"class": " ".join(e.get("class") or [])} for e in b.select("[data-baseprice]")],
+                              "js": [x.get_text() for x in b.find_all("script") if "cat34" in x.get_text()] if not any(o.get("js") for o in out) else None,
                               "opts": [[e.get("name"), e.get("value")] for e in b.select('input[type=radio][name^="milano_"]')], "price": wrap.get_text(" ", strip=True)[:300] if wrap else None,
                               "dims": re.findall(r"(אורך|עומק|גובה|רוחב|קוטר)\s*([\d.]+)\s*ס", b.get_text(" ", strip=True))[:8]}); continue
               b = BeautifulSoup(r.text, "html.parser")
