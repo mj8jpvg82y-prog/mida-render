@@ -34,6 +34,19 @@ def regular(*amounts):
     return max((x for x in map(num, amounts) if x), default=None)
 
 
+def shopify_page(t):
+    """amounts between the product's title and the cart button: two amounts and a matching -N% = a sale the JSON does not know about"""
+    cut = re.search(r"הוספה לעגלה|הוסף לעגלה|הוספה לסל|הוסף לסל|Add to cart|כמות", t)
+    seg = t[:cut.start()] if cut else t[:4000]
+    a = [num(x[0] or x[1]) for x in re.findall(AMT, seg)]
+    pct = [int(x) for x in re.findall(r"[-−–]\s*(\d{1,2})\s*%", seg)]
+    for i in range(len(a) - 1):
+        lo, hi = sorted((a[i] or 0, a[i + 1] or 0))
+        if lo and lo < hi and any(abs((1 - lo / hi) * 100 - p) <= 1 for p in pct):
+            return hi, lo
+    return None
+
+
 def text_of(h):
     h = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", h)
     return re.sub(r"[ \t\xa0]+", " ", H.unescape(re.sub(r"<[^>]+>", "\n", h)))
@@ -72,12 +85,22 @@ def read_shopify(site, rows):
             v = p.get("variants") or []
             if not v:
                 continue
-            out[key(f"{site}/products/{p['handle']}")] = {"name": p["title"], "p": regular(v[0].get("compare_at_price"), v[0].get("price")),
-                "sizes": {x["title"]: regular(x.get("compare_at_price"), x.get("price")) for x in v}}
+            out[key(f"{site}/products/{p['handle']}")] = {"name": p["title"], "p": regular(v[0].get("compare_at_price"), v[0].get("price")), "own": num(v[0].get("price")),
+                "sizes": {x["title"]: regular(x.get("compare_at_price"), x.get("price")) for x in v}, "own_sizes": {x["title"]: num(x.get("price")) for x in v}}
         if len(arr) < 250:
             break
         time.sleep(0.4)
-    return out, {"site_products": n}
+    # a discount the store gives by itself at the checkout: the page then crosses out the product's own price, and that is the regular price
+    # the customer sees (not the older "compare at" amount, which such a page does not show). A few pages are enough to know which kind of store this is.
+    mine = [k for k in (key(r["url"]) for r in rows if r["url"]) if k in out]; own = other = 0
+    for k in mine[:: max(1, len(mine) // 12)][:12]:
+        r = get("https://" + ("www." if "//www." in site else "") + k); time.sleep(0.6)
+        q = shopify_page(text_of(r.text)) if r else None
+        if q: own += abs(q[0] - (out[k]["own"] or 0)) < 1.01; other += abs(q[0] - (out[k]["own"] or 0)) >= 1.01
+    auto = own >= 3 and own > other
+    if auto:
+        for v in out.values(): v["p"], v["sizes"] = v["own"], v["own_sizes"]
+    return out, {"site_products": n, "auto_discount": auto, "pages_own": own, "pages_other": other}
 
 
 def read_woo(site, rows):
@@ -154,9 +177,9 @@ def main():
                         ns.append(y)
                     d = next((y for y in ns if y.get("w") == r["width_cm"] and (y.get("d") in (None, r["depth_cm"]))), None)
                     if d and num(d.get("price")): reg = d["price"]
-                old = num(r["price"]); P = {"price": reg}
+                reg = round(reg); old = num(r["price"]); P = {"price": reg}
                 if ns is not None and ns != sizes: P["sizes"] = ns
-                if old == reg and "sizes" not in P:
+                if old and abs(old - reg) < 1 and "sizes" not in P:
                     R["same"] += 1; plan.append((r, P, "same")); continue
                 kind = "pending" if old and abs(reg - old) / old > LIMIT else "change"
                 R["pending" if kind == "pending" else "changed"] += 1
