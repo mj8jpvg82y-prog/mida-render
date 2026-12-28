@@ -2,7 +2,7 @@ name: options-read
 # Reads the public options (sizes and their prices) of a store's products into an artifact. No secrets, writes nothing to any database.
 on:
   workflow_dispatch:
-    inputs: { site: { description: 'https://…', required: true }, platform: { description: 'shopify | woo', required: true } }
+    inputs: { site: { description: 'https://…', required: true }, platform: { description: 'shopify | woo', required: true }, pages: { description: 'product pages to read in full, separated by spaces (only these)', default: '' } }
 permissions: { contents: read }
 jobs:
   read:
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - run: pip install -q requests beautifulsoup4
-      - env: { SITE: "${{ inputs.site }}", KIND: "${{ inputs.platform }}" }
+      - env: { SITE: "${{ inputs.site }}", KIND: "${{ inputs.platform }}", PAGES: "${{ inputs.pages }}" }
         run: |
           cat > r.py <<'PY'
           import json, os, re, time, html, requests
@@ -28,7 +28,18 @@ jobs:
               for t in b(["script", "style", "noscript", "header", "footer", "nav"]): t.decompose()
               return re.sub(r"\n\s*\n+", "\n", b.get_text("\n")).strip()
           out, seen = [], set()
-          if os.environ["KIND"] == "shopify":
+          W = os.environ.get("PAGES", "").split()
+          for u in W:
+              r = get(S + u); time.sleep(0.6)
+              if r is None: out.append({"url": u, "page": 0}); continue
+              b = BeautifulSoup(r.text, "html.parser")
+              for t in b(["style", "noscript", "header", "footer", "nav", "svg"]): t.decompose()
+              js = [x.get_text()[:3000] for x in b.find_all("script") if re.search(r"variation|₪|price|מידה", x.get_text() or "")][:12]
+              for t in b(["script"]): t.decompose()
+              m = b.select_one("main") or b.select_one("div.product") or b.body
+              out.append({"url": u, "page": r.status_code, "html": re.sub(r"\s+", " ", str(m))[:60000], "js": js, "text": text(str(m))[:6000]})
+          if W: pass
+          elif os.environ["KIND"] == "shopify":
               for pg in range(1, 40):
                   r = get(S + "/products.json", params={"limit": 250, "page": pg}); a = (r.json().get("products") if r is not None and r.status_code == 200 else None) or []
                   n = [x for x in a if x["id"] not in seen]
