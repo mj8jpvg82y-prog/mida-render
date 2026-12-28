@@ -16,6 +16,7 @@ on:
     inputs:
       mode: { description: 'dry | write', default: 'dry' }
       store_id: { description: 'optional: only this store', default: '' }
+      apply_sizes: { description: 'yes = also put the sizes of sync/sizes.json on the products (owner approval)', default: 'no' }
 permissions: { contents: read, actions: write }
 concurrency: { group: prices, cancel-in-progress: false }
 jobs:
@@ -43,6 +44,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MODE: ${{ github.event_name == 'schedule' && 'write' || inputs.mode }}
           STORE_ID: ${{ inputs.store_id }}
+          APPLY_SIZES: ${{ inputs.apply_sizes }}
           ONCE: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: pip install -q requests && python sync/prices.py
       - if: always() && steps.when.outputs.go != 'no'

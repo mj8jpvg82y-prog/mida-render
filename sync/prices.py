@@ -11,6 +11,8 @@ import sync as s  # noqa: E402
 DRY = (os.environ.get("MODE") or "dry") != "write"
 ONLY = (os.environ.get("STORE_ID") or "").strip()
 LIMIT = 0.35
+# sizes and rules read from the stores' sites on Dec 28 (sync/sizes.json). Applied once, only by hand and only after the owner's approval
+PLAN = {q["id"]: q for q in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sizes.json")))} if os.environ.get("APPLY_SIZES") == "yes" else {}
 T0, BUDGET = time.time(), 60 * float(os.environ.get("RUN_MINUTES") or 80)
 TODAY = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)).date()
 AMT = r"(?:₪\s*([\d,]{2,10}(?:\.\d{1,2})?)|([\d,]{2,10}(?:\.\d{1,2})?)\s*(?:₪|ש[\"״]ח|NIS|ILS))"
@@ -72,6 +74,22 @@ def get(url, **kw):
         return None
 
 
+def variant_prices(vs):
+    """regular price of every variant. When one "compare at" amount is copied to all the variants although their prices differ, it says nothing about a size"""
+    P, C = [num(x.get("price")) for x in vs], [num(x.get("compare_at_price")) for x in vs]
+    copied = len(vs) > 1 and C[0] and len(set(C)) == 1 and len(set(P)) > 1
+    return {x["title"]: p if copied else regular(c, p) for x, p, c in zip(vs, P, C)}
+
+
+def milano_sizes(h):
+    """sizes with a price inside the page of a simple product: <input type=radio name=milano_cat.._choice value="146|7400|">"""
+    out = {}
+    for m in re.finditer(r"<input[^>]*name=[\"']milano_cat\d+_choice[\"'][^>]*>", h):
+        v = re.search(r"value=[\"']([^\"'|]+)\|([\d.]+)", m[0])
+        if v and num(v[2]): out[v[1]] = num(v[2])
+    return out
+
+
 def read_shopify(site, rows):
     out, n, seen = {}, 0, set()
     for page in range(1, 60):
@@ -85,8 +103,8 @@ def read_shopify(site, rows):
             v = p.get("variants") or []
             if not v:
                 continue
-            out[key(f"{site}/products/{p['handle']}")] = {"name": p["title"], "p": regular(v[0].get("compare_at_price"), v[0].get("price")), "own": num(v[0].get("price")),
-                "sizes": {x["title"]: regular(x.get("compare_at_price"), x.get("price")) for x in v}, "own_sizes": {x["title"]: num(x.get("price")) for x in v}}
+            out[key(f"{site}/products/{p['handle']}")] = {"name": p["title"], "p": variant_prices(v)[v[0]["title"]], "own": num(v[0].get("price")),
+                "sizes": variant_prices(v), "own_sizes": {x["title"]: num(x.get("price")) for x in v}}
         if len(arr) < 250:
             break
         time.sleep(0.4)
@@ -135,6 +153,13 @@ def read_woo(site, rows):
         else:
             fail += 1
     info.update(pages=len(left), pages_with_price=got)
+    # models with a list of sizes: the price of each size is only on the model's own page
+    listed = 0
+    for r in rows:
+        if r["url"] and r.get("sizes") and time.time() - T0 < BUDGET:
+            q = get(r["url"]); z = milano_sizes(q.text) if q else {}; time.sleep(0.6)
+            if z and key(r["url"]) in out: out[key(r["url"])]["sizes"] = z; listed += 1
+    info["pages_with_sizes"] = listed
     return out, info
 
 
@@ -156,6 +181,11 @@ def main():
         try:
             rows = [dict(r, url=r.get("facts_url") or r.get("source_url")) for r in s.get_all(f"sf_products?store_id=eq.{sid}&draft=eq.false&category=neq.kitchen&select=*&order=id")]
             R["products"] = len(rows)
+            for r in rows:
+                q = PLAN.get(r["id"])
+                if not q: continue
+                r["_plan"] = {k2: q[k1] for k1, k2 in (("sizes", "sizes"), ("rule", "price_rule"), ("w", "width_cm"), ("d", "depth_cm"), ("h", "height_cm"), ("ch", "chaise_cm"), ("shape", "shape"), ("est", "dims_estimated"), ("hest", "height_estimated")) if q.get(k1) is not None}
+                r["_old"] = {k: r.get(k) for k in r["_plan"]}; r.update(r["_plan"])
             seen, info = (read_shopify if st["platform"] == "shopify" else read_woo)(site, rows); R.update(info)
             names = {}
             for k, v in seen.items():
@@ -169,16 +199,22 @@ def main():
                 if not v: R["not_found"] += 1; continue
                 if not v["p"]: R["no_price"] += 1; continue
                 reg = v["p"]; sizes = r.get("sizes"); ns = None
+                if sizes and not any(z.get("price") for z in sizes):  # sold by units: no price of its own
+                    if not r.get("_plan"): R["same"] += 1; continue
+                    R["changed"] += 1; plan.append((r, {"price": None, **r["_plan"]}, "change")); details.append([name, r["id"], r["name"], num(r["price"]), None, "sizes", r["_old"], r["url"]]); continue
                 if sizes:  # each size has its own price; the product's price is the price of the size it is shown in
-                    by = {size_label(t): q for t, q in v["sizes"].items() if q}; ns = []
+                    by = {size_label(t): q for t, q in v["sizes"].items() if q}; by.update({t: q for t, q in v["sizes"].items() if q}); ns = []
                     for z in sizes:
-                        q = by.get(z["label"]) or by.get(z["label"].split(" / ")[-1]); y = {a: b for a, b in z.items() if a != "sale"}
+                        q = by.get(z["v"]) if z.get("v") else by.get(z["label"]) or by.get(z["label"].split(" / ")[-1]); y = {a: b for a, b in z.items() if a != "sale"}
                         if q: y["price"] = round(q)
                         ns.append(y)
-                    d = next((y for y in ns if y.get("w") == r["width_cm"] and (y.get("d") in (None, r["depth_cm"]))), None)
+                    d = next((y for y in ns if y.get("base")), None) or next((y for y in ns if y.get("w") == r["width_cm"] and (y.get("d") in (None, r["depth_cm"]))), None)
                     if d and num(d.get("price")): reg = d["price"]
                 reg = round(reg); old = num(r["price"]); P = {"price": reg}
                 if ns is not None and ns != sizes: P["sizes"] = ns
+                if r.get("_plan"):
+                    P = {**r["_plan"], **P}; R["changed"] += 1; R["sized"] = R.get("sized", 0) + 1
+                    plan.append((r, P, "change")); details.append([name, r["id"], r["name"], old, reg, "sizes", r["_old"], r["url"]]); continue
                 if old and abs(old - reg) < 1 and "sizes" not in P:
                     R["same"] += 1; plan.append((r, P, "same")); continue
                 kind = "pending" if old and abs(reg - old) / old > LIMIT else "change"
