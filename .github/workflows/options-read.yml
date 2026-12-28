@@ -1,0 +1,64 @@
+name: options-read
+# Reads the public options (sizes and their prices) of a store's products into an artifact. No secrets, writes nothing to any database.
+on:
+  workflow_dispatch:
+    inputs: { site: { description: 'https://…', required: true }, platform: { description: 'shopify | woo', required: true } }
+permissions: { contents: read }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - run: pip install -q requests beautifulsoup4
+      - env: { SITE: "${{ inputs.site }}", KIND: "${{ inputs.platform }}" }
+        run: |
+          cat > r.py <<'PY'
+          import json, os, re, time, html, requests
+          from bs4 import BeautifulSoup
+          S = os.environ["SITE"].rstrip("/"); H = {"User-Agent": "Mozilla/5.0 (compatible; Auro-catalog/1.0)"}; T0 = time.time()
+          def get(u, **k):
+              for i in range(2):
+                  try:
+                      r = requests.get(u, headers=H, timeout=25, **k)
+                      if r.status_code not in (429, 503): return r
+                  except requests.RequestException: pass
+                  time.sleep(8)
+          def text(h):
+              b = BeautifulSoup(h or "", "html.parser")
+              for t in b(["script", "style", "noscript", "header", "footer", "nav"]): t.decompose()
+              return re.sub(r"\n\s*\n+", "\n", b.get_text("\n")).strip()
+          out, seen = [], set()
+          if os.environ["KIND"] == "shopify":
+              for pg in range(1, 40):
+                  r = get(S + "/products.json", params={"limit": 250, "page": pg}); a = (r.json().get("products") if r is not None and r.status_code == 200 else None) or []
+                  n = [x for x in a if x["id"] not in seen]
+                  if not n: break
+                  seen |= {x["id"] for x in n}
+                  out += [{"url": S + "/products/" + x["handle"], "name": x["title"], "options": x.get("options"), "variants": [{k: v.get(k) for k in ("title", "option1", "option2", "option3", "price", "compare_at_price", "available")} for v in x["variants"]], "body": text(x.get("body_html"))[:3000]} for x in n]
+          else:
+              for pg in range(1, 60):
+                  r = get(S + "/wp-json/wc/store/v1/products", params={"per_page": 100, "page": pg}); a = r.json() if r is not None and r.status_code == 200 else None
+                  n = [x for x in a if x["id"] not in seen] if isinstance(a, list) else []
+                  if not n: break
+                  seen |= {x["id"] for x in n}
+                  out += [{"url": x["permalink"], "name": html.unescape(x["name"]), "type": x.get("type"), "has_options": x.get("has_options"), "prices": x.get("prices"), "attributes": [{"name": t["name"], "variation": t.get("has_variations"), "terms": [z["name"] for z in t.get("terms", [])]} for t in x.get("attributes", [])], "body": text((x.get("short_description") or "") + (x.get("description") or ""))[:3000]} for x in n]
+              print("list", len(out), flush=True)
+              for i, o in enumerate(out):
+                  rg = (o["prices"] or {}).get("price_range")
+                  if not (o["has_options"] or o["type"] != "simple" or rg) or time.time() - T0 > 3000: continue
+                  r = get(o["url"]); time.sleep(0.6)
+                  if r is None or r.status_code != 200: o["page"] = r.status_code if r is not None else 0; continue
+                  b = BeautifulSoup(r.text, "html.parser"); f = b.select_one("form.variations_form"); o["page"] = 200
+                  if f is not None:
+                      try: v = json.loads(f.get("data-product_variations") or "false")
+                      except ValueError: v = False
+                      o["vars"] = [{"a": x.get("attributes"), "price": x.get("display_price"), "regular": x.get("display_regular_price"), "dim": x.get("dimensions"), "stock": x.get("is_in_stock"), "desc": text(x.get("variation_description"))[:200]} for x in v] if v else v
+                      o["selects"] = {(e.get("name") or e.get("id")): [[c.get("value"), c.get_text().strip()] for c in e.find_all("option")] for e in f.find_all("select")}
+                  # extra-options plugins: prices sit in the inputs
+                  o["extra"] = [e.get_text(" ", strip=True)[:200] for e in b.select(".wapf-field-container,.tm-extra-product-options .cpf-type-select,.wc-pao-addon,.yith-wapo-block")][:12]
+          json.dump(out, open("options.json", "w"), ensure_ascii=False)
+          print("products", len(out), "pages", sum(1 for o in out if o.get("page") == 200), "with variants", sum(1 for o in out if o.get("vars") or len(o.get("variants") or []) > 1), round(time.time() - T0), "s")
+          PY
+          python3 r.py
+      - uses: actions/upload-artifact@v4
+        with: { name: options, path: options.json, retention-days: 7 }
