@@ -41,7 +41,7 @@ jobs:
                               "dims": re.findall(r"(אורך|עומק|גובה|רוחב|קוטר)\s*([\d.]+)\s*ס", b.get_text(" ", strip=True))[:8]}); continue
               b = BeautifulSoup(r.text, "html.parser")
               for t in b(["style", "noscript", "header", "footer", "nav", "svg"]): t.decompose()
-              js = [x.get_text()[:30000] for x in b.find_all("script") if re.search(r"variation|₪|price|מידה", x.get_text() or "")][:12]
+              js = [x.get_text()[:30000] for x in b.find_all("script") if re.search(r"variation|₪|price|מידה|__MILANO", x.get_text() or "")][:40]
               for t in b(["script"]): t.decompose()
               m = b.select_one("main") or b.select_one("div.product") or b.body
               out.append({"url": u, "page": r.status_code, "html": re.sub(r"\s+", " ", str(m))[:60000], "js": js, "text": text(str(m))[:6000]})
