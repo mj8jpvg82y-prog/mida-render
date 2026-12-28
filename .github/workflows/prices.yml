@@ -1,5 +1,5 @@
 name: prices
-# Prices and sales of every store, every Sunday at 10:00 Israel time (owner's request, Dec 24).
+# The regular prices of every store, every Sunday at 10:00 Israel time (owner's request, Dec 24).
 # GitHub starts scheduled jobs late, sometimes by hours (Dec 27: seven hours). So there are several starts from Saturday night on.
 # The first one that is up to 3.5 hours early waits for 10:00; an earlier one leaves at once; the ones after it find that the day is done.
 on:
