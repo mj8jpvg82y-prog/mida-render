@@ -49,6 +49,7 @@ def main():
         try:
             rows = s.get_all(f"sf_products?store_id=eq.{st['store_id']}&draft=eq.false&category=neq.kitchen&select=id,name,facts_url,source_url,category&order=id")
             seen = (shopify if st["platform"] == "shopify" else woo)(site); names = {}
+            if not seen and st["store_id"] == only: raise RuntimeError("the list did not open")  # not one page after another when the site does not answer
             for k, v in seen.items(): names.setdefault(s.norm_name(v["name"]), []).append(k)
             for r in rows:
                 u = r.get("facts_url") or r.get("source_url"); v = seen.get(key(u)) if u else None
