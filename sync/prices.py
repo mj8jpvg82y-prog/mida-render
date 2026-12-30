@@ -1,5 +1,6 @@
 """Weekly price update (owner's request, Dec 24 and 28): every Sunday at 10:00 Israel time.
 Reads the REGULAR public price of every product we show from its store's site. A sale on the site is not taken: a store gives a discount in its own offer.
+Also marks what a store has run out of (sold_out), and takes the mark off when it is back.
 What it never does: writes a zero or a missing price, touches measures, names, photos or visibility, or changes a price a lot by itself:
 a change of more than LIMIT waits for the owner in sf_price_pending.
 MODE=dry only reports. Env: MODE, STORE_ID (optional), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY."""
@@ -110,7 +111,7 @@ def read_shopify(site, rows):
             if not v:
                 continue
             out[key(f"{site}/products/{p['handle']}")] = {"name": p["title"], "p": variant_prices(v)[v[0]["title"]], "own": num(v[0].get("price")),
-                "sizes": variant_prices(v), "own_sizes": {x["title"]: num(x.get("price")) for x in v}}
+                "sizes": variant_prices(v), "own_sizes": {x["title"]: num(x.get("price")) for x in v}, "sold": all(x.get("available") is False for x in v)}
         if len(arr) < 250:
             break
         time.sleep(0.4)
@@ -142,7 +143,7 @@ def read_woo(site, rows):
             f = lambda x: num(int(x) / m) if str(x or "").isdigit() else None
             rng = q.get("price_range") or {}
             pr = regular(f(q.get("regular_price")), f(q.get("price"))) or f(rng.get("min_amount"))
-            out[key(p.get("permalink"))] = {"name": s.strip_html(p.get("name")), "p": pr, "sizes": {}}
+            out[key(p.get("permalink"))] = {"name": s.strip_html(p.get("name")), "p": pr, "sizes": {}, "sold": p.get("is_in_stock") is False}
         if len(arr) < 100:
             break
         time.sleep(0.3)
@@ -196,13 +197,17 @@ def main():
             names = {}
             for k, v in seen.items():
                 if v["name"]: names.setdefault(s.norm_name(v["name"]), []).append(k)
-            plan = []
+            plan, flags = [], []
             for r in rows:
                 v = seen.get(key(r["url"])) if r["url"] else None
                 if not r["url"]:
                     c = names.get(s.norm_name(r["name"])) or []; v = seen[c[0]] if len(c) == 1 else None
                     if not v: R["no_link"] += 1; continue
                 if not v: R["not_found"] += 1; continue
+                # sold out: only where the site's own list says so. Pages do not tell: "out of stock" there also means "sold in the shops only" (Kaza, Tollman's Dot)
+                if v.get("sold") is not None:
+                    R["sold_out"] = R.get("sold_out", 0) + v["sold"]
+                    if "sold_out" in r and bool(r["sold_out"]) != v["sold"]: flags.append((r["id"], v["sold"]))
                 if not v["p"]: R["no_price"] += 1; continue
                 reg = v["p"]; sizes = r.get("sizes"); ns = None
                 if sizes and not any(z.get("price") for z in sizes):  # sold by units: no price of its own
@@ -227,10 +232,14 @@ def main():
                 R["pending" if kind == "pending" else "changed"] += 1
                 plan.append((r, P, kind)); details.append([name, r["id"], r["name"], old, reg, kind, sizes if "sizes" in P else None, r["url"]])
             got = R["same"] + R["changed"] + R["pending"]
+            # a big part of the store "runs out" in one week: more likely that the site changed, so nothing is marked
+            if len(rows) >= 20 and sum(x for _, x in flags) > len(rows) * 0.3: flags = []; R["sold_out_skipped"] = True
             # half of the prices jump at once: more likely that the site changed its page than that the store changed its prices
             if got >= 20 and R["pending"] > got * 0.5: R["stopped"] = "too many big changes"
             if not DRY:
                 now = dt.datetime.now(dt.timezone.utc).isoformat()
+                for i, x in flags:
+                    s.rest("PATCH", f"sf_products?id=eq.{i}", headers={"Prefer": "return=minimal"}, json={"sold_out": x})
                 for r, P, kind in plan:
                     if kind == "pending" or R.get("stopped"):
                         if kind != "same":
