@@ -55,6 +55,12 @@ def text_of(h):
 
 
 def woo_page(h):
+    # Tollman's Dot: the price before a discount has a title of its own, and the discounted one comes after it
+    m = re.search(r"(?is)מחיר ליחידה\s*:?\s*</div>(.{0,900}?)</bdi>", h)
+    if m:
+        r = num(next((a or b for a, b in re.findall(AMT, text_of(m[1]).replace("\n", ""))), None))
+        if r:
+            return r
     m = re.search(r'(?is)<p[^>]*class="[^"]*\bprice\b[^"]*"[^>]*>(.*?)</p>', h)
     if m:
         d, i = re.search(r"(?is)<del\b.*?</del>", m[1]), re.search(r"(?is)<ins\b.*?</ins>", m[1])
