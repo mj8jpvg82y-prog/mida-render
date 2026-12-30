@@ -54,6 +54,9 @@ def main():
                 u = r.get("facts_url") or r.get("source_url"); v = seen.get(key(u)) if u else None
                 if not v and not u: c = names.get(s.norm_name(r["name"])) or []; v = seen[c[0]] if len(c) == 1 else None
                 if not v and u: v = page(u)
+                if not v and not u:  # no link, and the name is not in the list: what does the site's own search give for it?
+                    q = get(site + "/", params={"s": r["name"], "post_type": "product"}); time.sleep(0.6)
+                    v = {"in": None, "search": [[P.text_of(b).strip()[:80], a] for a, b in re.findall(r'(?is)<a[^>]+href="([^"]+/product/[^"]+)"[^>]*>(.*?)</a>', q.text) if P.text_of(b).strip()][:12], "final": q.url} if q else None
                 k = "not found" if not v else "unknown" if v["in"] is None else "out" if not v["in"] else "backorder" if v.get("back") is True or v.get("back") in ("PreOrder", "BackOrder", "onbackorder") else "in"
                 R[k] += 1; R["cat " + r["category"] + " " + k] += k == "out"; det.append([name, r["id"], r["name"], r["category"], k, v and {a: b for a, b in v.items() if a != "name"}, u])
             R["texts"] = 0; rep.append({"store": name, "products": len(rows), "site": len(seen), **{k: n for k, n in R.items() if n}})

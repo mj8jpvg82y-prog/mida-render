@@ -73,6 +73,12 @@ def woo_page(h):
     return num(it["price"]) if it and it.get("price") else None
 
 
+def page_sold(h):
+    """sold out, only when the page says it in WooCommerce's own line ("המלאי אזל"). None = the page does not say"""
+    m = re.search(r'(?is)<p[^>]*class="([^"]*\bstock\b[^"]*)"[^>]*>(.*?)</p>', h)
+    return ("out-of-stock" in m[1] or "אזל" in m[2]) if m else None
+
+
 def get(url, **kw):
     try:
         r = s.http_get(url, **kw)
@@ -156,7 +162,9 @@ def read_woo(site, rows):
             break
         r = get(urls[k]); q = woo_page(r.text) if r else None; time.sleep(0.6)
         if q:
-            got += 1; out[k] = {"name": "", "p": q, "sizes": {}}
+            got += 1; out[k] = {"name": "", "p": q, "sizes": {}, "sold": page_sold(r.text)}
+        elif r and page_sold(r.text):  # a store may hide the price of what it has run out of
+            out[k] = {"name": "", "p": None, "sizes": {}, "sold": True}
         else:
             fail += 1
     info.update(pages=len(left), pages_with_price=got)
@@ -204,7 +212,7 @@ def main():
                     c = names.get(s.norm_name(r["name"])) or []; v = seen[c[0]] if len(c) == 1 else None
                     if not v: R["no_link"] += 1; continue
                 if not v: R["not_found"] += 1; continue
-                # sold out: only where the site's own list says so. Pages do not tell: "out of stock" there also means "sold in the shops only" (Kaza, Tollman's Dot)
+                # sold out: the site's own list, or a page that says it in words. The hidden data of a page does not count: "OutOfStock" there also means "sold in the shops only" (Kaza, Tollman's Dot)
                 if v.get("sold") is not None:
                     R["sold_out"] = R.get("sold_out", 0) + v["sold"]
                     if "sold_out" in r and bool(r["sold_out"]) != v["sold"]: flags.append((r["id"], v["sold"]))
