@@ -1,0 +1,27 @@
+name: shopify-check
+# Why does a store's site refuse the robot? Reads its robots.txt in full and asks for the product list a few times, with the robot's own name, and prints what the site answers. Writes nothing anywhere.
+on:
+  workflow_dispatch:
+    inputs: { site: { description: 'https://…', required: true } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install -q requests
+      - env: { SITE: "${{ inputs.site }}" }
+        run: |
+          cat > c.py <<'PY'
+          import os, re, time, requests
+          S = os.environ["SITE"].rstrip("/"); H = {"User-Agent": "Mozilla/5.0 (compatible; SofaFit-catalog-sync/1.0)", "Accept": "application/json, text/html;q=0.9, */*;q=0.5"}
+          def ask(u, n=300):
+              r = requests.get(S + u, headers=H, timeout=30, allow_redirects=False); time.sleep(3)
+              print("==", u, r.status_code, r.headers.get("content-type"), len(r.content), {k: v for k, v in r.headers.items() if k.lower() in ("retry-after", "location", "cf-mitigated", "x-request-id", "server")})
+              if n: print(re.sub(r"\s+", " ", r.text)[:n])
+              return r
+          ask("/robots.txt", 4500)
+          ask("/products.json?limit=250&page=1"); ask("/products.json", 120); ask("/products.json?limit=30", 120)
+          m = ask("/sitemap.xml", 0); x = re.findall(r"<loc>([^<]*sitemap_products[^<]*)</loc>", m.text); print(x[:2])
+          PY
+          python3 c.py
