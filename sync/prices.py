@@ -79,12 +79,17 @@ def page_sold(h):
     return ("out-of-stock" in m[1] or "אזל" in m[2]) if m else None
 
 
+CODES = {}  # what a site answered when it was not "fine", to say why a store was not read
+
+
 def get(url, **kw):
     try:
         r = s.http_get(url, **kw)
-        return r if r.status_code == 200 else None
-    except Exception:  # noqa: BLE001 - one bad page does not stop the store
-        return None
+        if r.status_code == 200: return r
+        CODES[r.status_code] = CODES.get(r.status_code, 0) + 1
+    except Exception as e:  # noqa: BLE001 - one bad page does not stop the store
+        CODES[type(e).__name__] = CODES.get(type(e).__name__, 0) + 1
+    return None
 
 
 def variant_prices(vs):
@@ -192,7 +197,7 @@ def main():
     allst, details = [], []
     for st in src:
         sid, site, name = st["store_id"], st["site_url"].rstrip("/"), (st.get("sf_stores") or {}).get("name")
-        R = {"store": name, "changed": 0, "pending": 0, "same": 0, "no_price": 0, "not_found": 0, "no_link": 0}
+        CODES.clear(); R = {"store": name, "changed": 0, "pending": 0, "same": 0, "no_price": 0, "not_found": 0, "no_link": 0}
         try:
             rows = [dict(r, url=r.get("facts_url") or r.get("source_url")) for r in s.get_all(f"sf_products?store_id=eq.{sid}&draft=eq.false&category=neq.kitchen&select=*&order=id")]
             R["products"] = len(rows)
@@ -202,7 +207,7 @@ def main():
                 r["_plan"] = {k2: q[k1] for k1, k2 in (("sizes", "sizes"), ("rule", "price_rule"), ("w", "width_cm"), ("d", "depth_cm"), ("h", "height_cm"), ("ch", "chaise_cm"), ("shape", "shape"), ("est", "dims_estimated"), ("hest", "height_estimated")) if q.get(k1) is not None}
                 r["_old"] = {k: r.get(k) for k in r["_plan"]}; r.update(r["_plan"])
             seen, info = (read_shopify if st["platform"] == "shopify" else read_woo)(site, rows); R.update(info)
-            if len(rows) >= 20 and not seen: raise RuntimeError("the site did not let the robot read it")  # said in the office page, and nothing is changed
+            if len(rows) >= 20 and not seen: raise RuntimeError(f"the site did not let the robot read it {CODES}")  # said in the office page, and nothing is changed
             names = {}
             for k, v in seen.items():
                 if v["name"]: names.setdefault(s.norm_name(v["name"]), []).append(k)
