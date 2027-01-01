@@ -205,6 +205,7 @@ def main():
                 r["_plan"] = {k2: q[k1] for k1, k2 in (("sizes", "sizes"), ("rule", "price_rule"), ("w", "width_cm"), ("d", "depth_cm"), ("h", "height_cm"), ("ch", "chaise_cm"), ("shape", "shape"), ("est", "dims_estimated"), ("hest", "height_estimated")) if q.get(k1) is not None}
                 r["_old"] = {k: r.get(k) for k in r["_plan"]}; r.update(r["_plan"])
             seen, info = (read_shopify if st["platform"] == "shopify" else read_woo)(site, rows); R.update(info)
+            if len(rows) >= 20 and not seen: raise RuntimeError("the site did not let the robot read it")  # said in the office page, and nothing is changed
             names = {}
             for k, v in seen.items():
                 if v["name"]: names.setdefault(s.norm_name(v["name"]), []).append(k)
