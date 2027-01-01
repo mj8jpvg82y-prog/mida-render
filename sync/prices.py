@@ -219,7 +219,7 @@ def main():
                     if "sold_out" in r and bool(r["sold_out"]) != v["sold"]: flags.append((r["id"], v["sold"]))
                 if not v["p"]: R["no_price"] += 1; continue
                 reg = v["p"]; sizes = r.get("sizes"); ns = None
-                if sizes and not any(z.get("price") for z in sizes):  # sold by units: no price of its own
+                if sizes and not any(z.get("price") for z in sizes) and (r.get("_plan") or r["price"] is None):  # sold by units: no price of its own. A model with a price whose sizes have none keeps its base price below
                     if not r.get("_plan"): R["same"] += 1; continue
                     R["changed"] += 1; plan.append((r, {"price": None, **r["_plan"]}, "change")); details.append([name, r["id"], r["name"], num(r["price"]), None, "sizes", r["_old"], r["url"]]); continue
                 if sizes:  # each size has its own price; the product's price is the price of the size it is shown in
