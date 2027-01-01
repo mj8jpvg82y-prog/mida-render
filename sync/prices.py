@@ -13,9 +13,6 @@ DRY = (os.environ.get("MODE") or "dry") != "write"
 ONLY = (os.environ.get("STORE_ID") or "").strip()
 LIMIT = 0.35
 # sizes and rules read from the stores' sites on Dec 28 (sync/sizes.json). Applied once, only by hand and only after the owner's approval
-# The owner's decision, 2027-01-01: another length does not change the price of a sofa of Sofa Gallery, although its site lists a price for every length.
-# The price is the one of the length the sofa is shown in, and the list of lengths stays without prices
-ONE_PRICE = {"97987b5f-7c09-40fe-827b-fb8cf51b6568": ("sofa", "corner")}
 PLAN = {q["id"]: q for q in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sizes.json")))} if os.environ.get("APPLY_SIZES") == "yes" else {}
 T0, BUDGET = time.time(), 60 * float(os.environ.get("RUN_MINUTES") or 80)
 TODAY = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)).date()
@@ -221,8 +218,8 @@ def main():
                     R["sold_out"] = R.get("sold_out", 0) + v["sold"]
                     if "sold_out" in r and bool(r["sold_out"]) != v["sold"]: flags.append((r["id"], v["sold"]))
                 if not v["p"]: R["no_price"] += 1; continue
-                reg = v["p"]; sizes = r.get("sizes"); ns = None; one = r.get("category") in ONE_PRICE.get(sid, ())
-                if sizes and not one and not any(z.get("price") for z in sizes):  # sold by units: no price of its own
+                reg = v["p"]; sizes = r.get("sizes"); ns = None
+                if sizes and not any(z.get("price") for z in sizes):  # sold by units: no price of its own
                     if not r.get("_plan"): R["same"] += 1; continue
                     R["changed"] += 1; plan.append((r, {"price": None, **r["_plan"]}, "change")); details.append([name, r["id"], r["name"], num(r["price"]), None, "sizes", r["_old"], r["url"]]); continue
                 if sizes:  # each size has its own price; the product's price is the price of the size it is shown in
@@ -233,7 +230,6 @@ def main():
                         ns.append(y)
                     d = next((y for y in ns if y.get("base")), None) or next((y for y in ns if y.get("w") == r["width_cm"] and (y.get("d") in (None, r["depth_cm"]))), None)
                     if d and num(d.get("price")): reg = d["price"]
-                    if one: ns = [{a: b for a, b in y.items() if a != "price"} for y in ns]
                 reg = round(reg); old = num(r["price"]); P = {"price": reg}
                 if ns is not None and ns != sizes: P["sizes"] = ns
                 if r.get("_plan"):
